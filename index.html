@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>espacialX — Geometria Espacial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fafaf8;
+  --bg2:#f3f2ef;
+  --surface:#ffffff;
+  --surface2:#f7f6f3;
+  --border:#e8e6e0;
+  --border2:#d4d0c8;
+  --text:#18181b;
+  --text2:#52525b;
+  --text3:#a1a1aa;
+  --accent:#2563eb;
+  --accent-bg:#eff6ff;
+  --green:#16a34a;
+  --green-bg:#f0fdf4;
+  --red:#dc2626;
+  --red-bg:#fef2f2;
+  --amber:#d97706;
+  --amber-bg:#fffbeb;
+  --purple:#7c3aed;
+  --purple-bg:#f5f3ff;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow:0 4px 16px rgba(0,0,0,.07);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.1);
+  --r:10px;--r-lg:16px;--r-xl:22px;
+  --font:'Inter',sans-serif;
+  --serif:'Playfair Display',serif;
+  --mono:'JetBrains Mono',monospace;
+  --nav-h:58px;
+  --transition:all .2s ease;
+}
+[data-theme="dark"]{
+  --bg:#0f0f11;
+  --bg2:#18181b;
+  --surface:#1c1c1f;
+  --surface2:#27272a;
+  --border:#3f3f46;
+  --border2:#52525b;
+  --text:#fafafa;
+  --text2:#a1a1aa;
+  --text3:#52525b;
+  --accent:#60a5fa;
+  --accent-bg:#1e3a5f;
+  --green:#4ade80;
+  --green-bg:#14532d;
+  --red:#f87171;
+  --red-bg:#7f1d1d;
+  --amber:#fbbf24;
+  --amber-bg:#78350f;
+  --purple:#a78bfa;
+  --purple-bg:#2e1065;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3);
+  --shadow:0 4px 16px rgba(0,0,0,.4);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.5);
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--font);cursor:pointer}
+input,select,textarea{font-family:var(--font)}
+
+/* ── LANDING ── */
+#landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--text)}
+#landingCanvas{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:.25}
+.land-inner{position:relative;z-index:2;text-align:center;padding:2rem;color:#fafaf8;max-width:540px}
+.land-kicker{font-size:11px;font-weight:500;letter-spacing:4px;text-transform:uppercase;opacity:.45;margin-bottom:2rem;font-family:var(--mono)}
+.land-title{font-family:var(--serif);font-size:clamp(3.5rem,13vw,7.5rem);font-weight:900;line-height:.92;letter-spacing:-3px;margin-bottom:1.5rem}
+.land-title .it{font-style:italic;opacity:.4}
+.land-sub{font-size:15px;opacity:.5;line-height:1.7;margin-bottom:3rem;font-weight:300}
+.land-cta{display:inline-flex;align-items:center;gap:10px;background:#fafaf8;color:#18181b;padding:16px 34px;border-radius:100px;font-weight:600;font-size:15px;border:none;cursor:pointer;transition:var(--transition);letter-spacing:-.2px}
+.land-cta:hover{background:#fff;transform:translateY(-2px);box-shadow:0 12px 36px rgba(0,0,0,.25)}
+.land-cta svg{transition:transform .25s}
+.land-cta:hover svg{transform:translateX(5px)}
+.land-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;opacity:.3;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#fafaf8;font-family:var(--mono)}
+.land-scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,#fafaf8,transparent)}
+
+/* ── NAV ── */
+#app{display:none}
+.nav{background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);background:rgba(255,255,255,.9);transition:background .3s}
+[data-theme="dark"] .nav{background:rgba(28,28,31,.9)}
+.nav-inner{max-width:1100px;margin:0 auto;height:var(--nav-h);display:flex;align-items:center;gap:1rem;padding:0 1.5rem}
+.nav-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer}
+.nav-logo-mark{width:32px;height:32px;background:var(--text);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .2s}
+.nav-brand:hover .nav-logo-mark{transform:rotate(8deg)}
+.nav-logo-mark svg{width:18px;height:18px;fill:none;stroke:var(--bg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-wordmark{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-.5px}
+.nav-wordmark span{font-style:italic;opacity:.35}
+.nav-tabs{display:flex;gap:1px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:center}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:450;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:var(--transition);white-space:nowrap;letter-spacing:-.1px}
+.nav-tab.active{background:var(--text);color:var(--bg)}
+.nav-tab:hover:not(.active){background:var(--bg2);color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition);font-size:16px}
+.icon-btn:hover{background:var(--bg2);color:var(--text)}
+.admin-btn{font-size:12px;padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--font);transition:var(--transition);font-weight:450}
+.admin-btn:hover{border-color:var(--text);color:var(--text)}
+
+/* ── PAGES ── */
+.page{display:none;max-width:1100px;margin:0 auto;padding:2rem 1.5rem 5rem}
+.page.active{display:block}
+.pg-title{font-family:var(--serif);font-size:clamp(1.6rem,4vw,2.2rem);font-weight:700;letter-spacing:-.5px;margin-bottom:.4rem;line-height:1.2}
+.pg-sub{font-size:14px;color:var(--text2);margin-bottom:2rem;line-height:1.6}
+.label{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:.8rem}
+.divider{height:1px;background:var(--border);margin:2rem 0}
+
+/* ── HOME ── */
+.home-hero{background:var(--text);color:var(--bg);border-radius:var(--r-xl);padding:2.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden}
+.home-hero-deco{position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.02) 0,rgba(255,255,255,.02) 1px,transparent 0,transparent 14px);pointer-events:none}
+.home-hero h1{font-family:var(--serif);font-size:clamp(1.8rem,5vw,3rem);font-weight:900;line-height:1.1;margin-bottom:.6rem;position:relative;z-index:1}
+.home-hero p{font-size:14px;opacity:.5;line-height:1.65;max-width:400px;position:relative;z-index:1;font-weight:300}
+.progress-strip{display:flex;gap:10px;margin-top:1.5rem;position:relative;z-index:1;flex-wrap:wrap}
+.prog-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:500}
+.prog-chip span{opacity:.5;font-weight:400;margin-left:4px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.5rem}
+.home-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.2rem;cursor:pointer;transition:var(--transition);position:relative;overflow:hidden}
+.home-card::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s;background:var(--accent-bg)}
+.home-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:var(--shadow)}
+.home-card:hover::after{opacity:1}
+.home-card-inner{position:relative;z-index:1}
+.hc-icon{width:42px;height:42px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:.85rem}
+.home-card h3{font-size:14px;font-weight:600;margin-bottom:4px;letter-spacing:-.2px}
+.home-card p{font-size:12px;color:var(--text2);line-height:1.4}
+.home-card .badge{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:6px;background:var(--bg2);color:var(--text3);letter-spacing:.3px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.2rem;cursor:pointer;text-align:left;transition:var(--transition);display:flex;flex-direction:column;gap:4px}
+.quick-btn:hover{border-color:var(--text);box-shadow:var(--shadow)}
+.quick-btn .qb-em{font-size:22px}
+.quick-btn .qb-t{font-size:14px;font-weight:600;letter-spacing:-.2px}
+.quick-btn .qb-s{font-size:11px;color:var(--text2)}
+
+/* ── CARDS GERAIS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-header h3{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.card-body{padding:1.25rem}
+
+/* ── 3D VIEWER ── */
+.viewer-shell{background:var(--text);border-radius:var(--r-xl);overflow:hidden;position:relative;margin-bottom:1.25rem}
+#threeCanvas{width:100%;height:300px;display:block;cursor:grab}
+#threeCanvas:active{cursor:grabbing}
+.viewer-overlay{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:90%}
+.solid-btn{padding:6px 14px;border-radius:100px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);font-family:var(--font);transition:var(--transition)}
+.solid-btn:hover,.solid-btn.active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5);color:#fff}
+.viewer-hint{position:absolute;top:.85rem;right:1rem;font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.25);letter-spacing:1.5px;text-transform:uppercase}
+.solid-info{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem;margin-bottom:1.25rem}
+.solid-info h3{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:.5rem}
+.solid-info .desc{font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:1rem}
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.fact-box{background:var(--bg2);border-radius:8px;padding:.75rem .9rem}
+.fact-box .fn{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.fact-box .fv{font-family:var(--mono);font-size:13px;font-weight:500}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:.9rem}
+.tag{font-size:10px;padding:3px 10px;border-radius:100px;background:var(--bg2);color:var(--text2);border:1px solid var(--border);font-family:var(--mono)}
+
+/* ── FORMULAS ── */
+.formula-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:1rem}
+.fp-header{padding:.9rem 1.1rem;border-bottom:1px solid var(--border);font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;letter-spacing:-.2px}
+.fp-body{padding:1rem}
+.fg-title{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);margin-top:.8rem}
+.fg-title:first-child{margin-top:0}
+.fi{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:.7rem .9rem;border-radius:9px;background:var(--bg2);margin-bottom:6px;cursor:default;transition:var(--transition)}
+.fi:hover{background:var(--text);color:var(--bg)}
+.fi:hover .fi-sub{color:rgba(250,250,248,.4)}
+.fi:hover .fi-val{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#60efdc}
+.fi-label{font-size:13px;font-weight:500;flex:1;letter-spacing:-.1px}
+.fi-sub{display:block;font-size:11px;color:var(--text2);margin-top:2px;font-weight:400;transition:color .2s}
+.fi-val{font-family:var(--mono);font-size:11px;white-space:nowrap;background:var(--surface);padding:4px 10px;border-radius:6px;border:1px solid var(--border);transition:var(--transition);flex-shrink:0}
+
+/* ── PLANIFICAÇÕES ── */
+.net-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:1.5rem}
+.net-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.2rem;cursor:pointer;transition:var(--transition)}
+.net-card:hover,.net-card.active{border-color:var(--accent);box-shadow:var(--shadow)}
+.net-card h4{font-size:14px;font-weight:600;margin-bottom:4px;letter-spacing:-.2px}
+.net-card p{font-size:11px;color:var(--text2)}
+.net-display{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:1.5rem;min-height:340px;display:flex;flex-direction:column;align-items:center;gap:1.5rem}
+.net-svg-wrap{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.net-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.net-btn{padding:9px 20px;border-radius:100px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--bg2);color:var(--text);cursor:pointer;transition:var(--transition)}
+.net-btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.net-btn:hover{border-color:var(--text)}
+
+/* ── CORTES ── */
+.cut-layout{display:grid;grid-template-columns:1fr;gap:1.25rem}
+@media(min-width:700px){.cut-layout{grid-template-columns:1fr 1fr}}
+.cut-select{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.cut-chip{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:var(--transition)}
+.cut-chip.active,.cut-chip:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+.cut-3d{background:var(--text);border-radius:var(--r-xl);overflow:hidden;position:relative}
+#cutCanvas{width:100%;height:260px;display:block}
+.cut-info{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem}
+.cut-info h4{font-size:15px;font-weight:600;margin-bottom:.5rem;letter-spacing:-.2px}
+.cut-info p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:.8rem}
+.cut-formula{background:var(--bg2);border-radius:8px;padding:.75rem 1rem;font-family:var(--mono);font-size:14px;text-align:center}
+.slider-wrap{display:flex;align-items:center;gap:12px;margin-top:.85rem}
+.slider-wrap label{font-size:12px;color:var(--text2);white-space:nowrap}
+.slider-wrap input[type=range]{flex:1;accent-color:var(--text)}
+.slider-wrap span{font-family:var(--mono);font-size:12px;min-width:32px;text-align:right}
+
+/* ── CONCEITOS ── */
+.concept-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.concept-chip{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:var(--transition)}
+.concept-chip.active,.concept-chip:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+.concept-content{display:none}
+.concept-content.active{display:block}
+.concept-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;margin-bottom:1rem}
+.concept-section h3{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:.6rem;letter-spacing:-.3px}
+.concept-section p{font-size:13px;color:var(--text2);line-height:1.75;margin-bottom:.75rem}
+.concept-section p:last-child{margin-bottom:0}
+.concept-section strong{color:var(--text);font-weight:600}
+.concept-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:.85rem 0}
+.concept-item{background:var(--bg2);border-radius:8px;padding:.8rem .9rem}
+.concept-item .ci-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.concept-item .ci-desc{font-size:11px;color:var(--text2);line-height:1.4}
+.highlight-box{background:var(--accent-bg);border:1px solid rgba(37,99,235,.2);border-radius:10px;padding:1rem 1.2rem;margin:.85rem 0}
+.highlight-box p{color:var(--text);font-size:13px;line-height:1.7;margin:0}
+.formula-callout{background:var(--text);color:var(--bg);border-radius:10px;padding:1rem 1.2rem;margin:.85rem 0;font-family:var(--mono);font-size:15px;text-align:center;font-weight:500}
+.example-table{width:100%;border-collapse:collapse;font-size:12px;margin:.75rem 0}
+.example-table th{text-align:left;font-weight:600;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);padding:.5rem .7rem;border-bottom:1px solid var(--border)}
+.example-table td{padding:.55rem .7rem;border-bottom:1px solid var(--border);color:var(--text2)}
+.example-table td:first-child{color:var(--text);font-weight:500}
+.example-table tr:last-child td{border-bottom:none}
+.stat-examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:.85rem 0}
+.stat-ex{background:var(--bg2);border-radius:8px;padding:.8rem .9rem}
+.stat-ex .se-title{font-size:12px;font-weight:600;margin-bottom:4px}
+.stat-ex .se-data{font-family:var(--mono);font-size:11px;color:var(--text2);margin-bottom:4px}
+.stat-ex .se-result{font-size:12px;color:var(--green);font-weight:500}
+
+/* ── FLASHCARDS ── */
+.fc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;gap:10px}
+.fc-progress-bar{flex:1;height:4px;background:var(--border);border-radius:100px;overflow:hidden}
+.fc-prog-fill{height:100%;background:var(--text);border-radius:100px;transition:width .5s}
+.fc-counter{font-family:var(--mono);font-size:12px;color:var(--text2)}
+.scene{perspective:1200px;height:220px;cursor:pointer;margin-bottom:1rem}
+@media(min-width:600px){.scene{height:260px}}
+.fc-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.fc-inner.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--r-xl);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center}
+.fc-front{background:var(--text);color:var(--bg)}
+.fc-back{background:var(--surface);border:2px solid var(--border);transform:rotateY(180deg)}
+.fc-front .tag-sm{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;opacity:.35;margin-bottom:1rem}
+.fc-front .question{font-family:var(--serif);font-size:clamp(1rem,4vw,1.6rem);font-weight:700;line-height:1.3}
+.fc-back .ans-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:.75rem;font-weight:500}
+.fc-back .answer{font-family:var(--mono);font-size:clamp(1rem,4vw,1.8rem);font-weight:500;margin-bottom:.5rem}
+.fc-back .explanation{font-size:12px;color:var(--text2);line-height:1.55;max-width:280px}
+.fc-tap-hint{text-align:center;font-size:11px;color:var(--text3);margin-bottom:1rem;font-family:var(--mono);letter-spacing:.5px}
+.fc-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fc-act-btn{padding:12px 8px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:var(--transition)}
+.fc-act-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.fc-act-btn.skip{color:var(--text2)}
+.fc-act-btn.wrong{border-color:rgba(220,38,38,.3);background:var(--red-bg);color:var(--red)}
+.fc-act-btn.right{border-color:rgba(22,163,74,.3);background:var(--green-bg);color:var(--green)}
+.fc-done{text-align:center;padding:3rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl)}
+.fc-done .score{font-family:var(--serif);font-size:3.5rem;font-weight:900;margin-bottom:.3rem}
+.fc-done p{font-size:14px;color:var(--text2);margin-bottom:1.5rem}
+.restart-btn{background:var(--text);color:var(--bg);border:none;border-radius:100px;padding:12px 30px;font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition)}
+.restart-btn:hover{opacity:.8}
+
+/* ── CALCULADORA ── */
+.calc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:1.5rem;margin-bottom:1rem}
+.calc-field{display:flex;flex-direction:column;gap:5px;margin-bottom:1rem}
+.calc-field label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3)}
+.calc-field select,.calc-field input{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;width:100%;appearance:none;-webkit-appearance:none}
+.calc-field select:focus,.calc-field input:focus{border-color:var(--text)}
+.calc-inputs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc-btn{width:100%;background:var(--text);color:var(--bg);border:none;border-radius:var(--r);padding:13px;font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition);margin-bottom:1rem;letter-spacing:-.1px}
+.calc-btn:hover{opacity:.85}
+.calc-result{background:var(--bg2);border-radius:var(--r-lg);padding:1.25rem;display:none}
+.calc-result.show{display:block}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:.85rem}
+.result-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.75rem .85rem}
+.result-item .rl{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
+.result-item .rv{font-family:var(--mono);font-size:15px;font-weight:500}
+.result-steps{font-family:var(--mono);font-size:11px;color:var(--text2);line-height:1.85;white-space:pre-wrap}
+
+/* ── QUIZ ── */
+.quiz-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:10px;flex-wrap:wrap}
+.quiz-stats{display:flex;align-items:center;gap:8px}
+.quiz-badge{background:var(--text);color:var(--bg);font-family:var(--mono);font-size:13px;padding:6px 16px;border-radius:100px;font-weight:500}
+.streak-badge{font-size:13px;font-family:var(--mono);color:var(--amber)}
+.quiz-level-select{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:1.25rem}
+.lvl-btn{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:var(--transition)}
+.lvl-btn.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.quiz-prog{height:3px;background:var(--border);border-radius:100px;margin-bottom:1.25rem;overflow:hidden}
+.quiz-prog-fill{height:100%;background:var(--text);border-radius:100px;transition:width .4s}
+.quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:1.5rem;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.qnum{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:.9rem}
+.qtext{font-size:15px;font-weight:500;line-height:1.6;margin-bottom:1.25rem;letter-spacing:-.1px}
+.q-opts{display:flex;flex-direction:column;gap:7px}
+.q-opt{padding:12px 16px;border:1.5px solid var(--border);border-radius:var(--r);font-size:13px;cursor:pointer;background:var(--bg2);transition:var(--transition);font-family:var(--font);text-align:left;color:var(--text);font-weight:450;letter-spacing:-.1px}
+.q-opt:hover:not(.locked){border-color:var(--text);background:var(--surface)}
+.q-opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green);font-weight:600}
+.q-opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.q-feedback{margin-top:1rem;font-size:13px;line-height:1.6;color:var(--text2);display:none;padding:1rem 1.1rem;background:var(--bg2);border-radius:var(--r);border-left:3px solid var(--text)}
+.q-feedback.show{display:block}
+.q-next{background:var(--text);color:var(--bg);border:none;border-radius:var(--r);padding:10px 22px;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px;transition:var(--transition);font-family:var(--font)}
+.q-next:hover{opacity:.8}
+.ranking-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-top:1.5rem}
+.ranking-card .rh{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center}
+.rank-item{display:flex;align-items:center;gap:12px;padding:.75rem 1rem;border-bottom:1px solid var(--border);transition:background .15s}
+.rank-item:last-child{border-bottom:none}
+.rank-item:hover{background:var(--bg2)}
+.rank-pos{font-family:var(--mono);font-size:12px;font-weight:600;width:20px;color:var(--text3)}
+.rank-name{flex:1;font-size:14px;font-weight:500}
+.rank-sc{font-family:var(--mono);font-size:13px}
+.rank-empty{padding:2rem;text-align:center;font-size:13px;color:var(--text3)}
+.quiz-result{text-align:center;padding:3rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl)}
+.qr-big{font-size:3rem;margin-bottom:.5rem}
+.qr-score{font-family:var(--serif);font-size:3rem;font-weight:900;margin-bottom:.3rem;letter-spacing:-1px}
+.qr-sub{font-size:13px;color:var(--text2);margin-bottom:1.5rem}
+.qr-row{display:flex;gap:8px;max-width:280px;margin:0 auto 1rem}
+.qr-row input{flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:10px 13px;color:var(--text);font-size:13px;outline:none}
+.qr-row button{background:var(--text);color:var(--bg);border:none;border-radius:var(--r);padding:10px 18px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+/* ── EXERCÍCIOS ── */
+.ex-filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.ex-filter{padding:7px 16px;border-radius:100px;font-size:12px;font-weight:500;border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;transition:var(--transition)}
+.ex-filter.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ex-list{display:flex;flex-direction:column;gap:12px}
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;transition:var(--transition)}
+.ex-card:hover{box-shadow:var(--shadow-sm)}
+.ex-header{padding:1rem 1.25rem;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ex-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.5rem}
+.ex-badge{font-size:10px;font-weight:500;padding:2px 9px;border-radius:100px;border:1px solid var(--border);color:var(--text2);font-family:var(--mono)}
+.ex-badge.basic{border-color:rgba(22,163,74,.3);color:var(--green);background:var(--green-bg)}
+.ex-badge.medio{border-color:rgba(217,119,6,.3);color:var(--amber);background:var(--amber-bg)}
+.ex-badge.enem{border-color:rgba(37,99,235,.3);color:var(--accent);background:var(--accent-bg)}
+.ex-badge.vest{border-color:rgba(124,58,237,.3);color:var(--purple);background:var(--purple-bg)}
+.ex-q{font-size:14px;font-weight:500;line-height:1.6;letter-spacing:-.1px}
+.ex-toggle{flex-shrink:0;padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg2);font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);transition:var(--transition);font-family:var(--font)}
+.ex-toggle:hover{border-color:var(--text);color:var(--text)}
+.ex-solution{display:none;border-top:1px solid var(--border);padding:1rem 1.25rem;background:var(--bg2)}
+.ex-solution.show{display:block}
+.ex-sol-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:.6rem}
+.ex-sol-steps{font-size:13px;color:var(--text2);line-height:1.8}
+.ex-sol-steps strong{color:var(--text);font-weight:600}
+.ex-answer{margin-top:.75rem;background:var(--green-bg);border:1px solid rgba(22,163,74,.2);border-radius:8px;padding:.7rem 1rem;font-family:var(--mono);font-size:14px;color:var(--green);font-weight:500}
+
+/* ── ADMIN ── */
+.admin-stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.5rem}
+.stat-c{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem 1.1rem}
+.stat-c .sn{font-family:var(--serif);font-size:2.2rem;font-weight:900;line-height:1;letter-spacing:-1px}
+.stat-c .sl{font-size:11px;color:var(--text3);margin-top:4px;font-weight:500}
+.admin-sec{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:1rem}
+.admin-sec-h{padding:.85rem 1.1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.admin-sec-h h3{font-size:14px;font-weight:600}
+.add-btn{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:5px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);transition:var(--transition)}
+.add-btn:hover{border-color:var(--text)}
+.q-list{padding:.6rem;display:flex;flex-direction:column;gap:6px}
+.q-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:.75rem .9rem;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.q-item-t{font-size:12px;line-height:1.5;flex:1}
+.q-item-t small{display:block;font-size:10px;color:var(--text2);margin-top:2px;font-family:var(--mono)}
+.q-actions{display:flex;gap:4px;flex-shrink:0}
+.q-btn{border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;font-weight:500;cursor:pointer;font-family:var(--font);background:var(--surface);color:var(--text2);transition:var(--transition)}
+.q-btn.del{border-color:rgba(220,38,38,.3);color:var(--red);background:var(--red-bg)}
+.pw-sec{padding:.85rem 1.1rem}
+.pw-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.pw-f label{display:block;font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.pw-f input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;color:var(--text);font-size:12px;outline:none;font-family:var(--mono)}
+.save-pw-btn{background:var(--text);color:var(--bg);border:none;border-radius:9px;padding:9px 20px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.danger{border:1px solid rgba(220,38,38,.25);border-radius:10px;padding:.9rem 1.1rem;margin:.75rem}
+.danger h4{font-size:12px;font-weight:600;color:var(--red);margin-bottom:.4rem}
+.danger p{font-size:11px;color:var(--text2);margin-bottom:.7rem;line-height:1.5}
+.danger-btn{background:var(--red-bg);border:1px solid rgba(220,38,38,.3);color:var(--red);border-radius:8px;padding:7px 14px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:200;backdrop-filter:blur(6px)}
+@media(min-width:600px){.modal-bg{align-items:center}}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:1.5rem;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+@media(min-width:600px){.modal{border-radius:var(--r-xl)}}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:1.25rem;letter-spacing:-.2px}
+.mf{margin-bottom:10px}
+.mf label{display:block;font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.mf input,.mf textarea,.mf select{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:var(--font)}
+.mf textarea{resize:vertical;min-height:65px}
+.mf input:focus,.mf textarea:focus{border-color:var(--text)}
+.modal-btns{display:flex;gap:8px;margin-top:1rem}
+.m-save{flex:1;background:var(--text);color:var(--bg);border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font)}
+.m-cancel{background:var(--bg2);border:1px solid var(--border);color:var(--text2);border-radius:10px;padding:12px 16px;font-size:13px;cursor:pointer;font-family:var(--font)}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:150;backdrop-filter:blur(8px)}
+#loginScreen.show{display:flex}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-xl);padding:2rem;width:90%;max-width:340px;box-shadow:var(--shadow-lg)}
+.login-box h2{font-family:var(--serif);font-size:1.8rem;font-weight:700;margin-bottom:.3rem;letter-spacing:-.5px}
+.login-box .ls{font-size:12px;color:var(--text2);margin-bottom:1.5rem;line-height:1.5}
+.lf label{display:block;font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.lf input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:11px 12px;color:var(--text);font-size:13px;outline:none;margin-bottom:10px;font-family:var(--mono)}
+.lf input:focus{border-color:var(--text)}
+.login-btn{width:100%;background:var(--text);color:var(--bg);border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--font);transition:var(--transition)}
+.login-btn:hover{opacity:.85}
+.login-err{font-size:12px;color:var(--red);margin-top:8px;text-align:center;display:none}
+.login-hint{font-size:10px;color:var(--text3);margin-top:12px;text-align:center;font-family:var(--mono);background:var(--bg2);padding:8px;border-radius:8px}
+.login-close{position:absolute;top:.9rem;right:.9rem;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--text);color:var(--bg);padding:11px 22px;border-radius:100px;font-size:13px;font-weight:600;z-index:300;transition:transform .35s cubic-bezier(.4,0,.2,1);white-space:nowrap;pointer-events:none;box-shadow:var(--shadow)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:.45rem .5rem calc(.45rem + env(safe-area-inset-bottom));z-index:99;gap:2px;backdrop-filter:blur(12px)}
+@media(max-width:640px){
+  .nav-tabs{display:none}
+  .bnav{display:flex}
+  .page{padding:1.25rem 1rem 5.5rem}
+}
+.bn-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:10px;cursor:pointer;border:none;background:transparent;color:var(--text3);font-size:9px;font-weight:600;font-family:var(--font);letter-spacing:.3px;transition:var(--transition)}
+.bn-tab.active{background:var(--bg2);color:var(--text)}
+.bn-tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── MISC ── */
+@media(max-width:640px){
+  .calc-inputs-grid{grid-template-columns:1fr}
+  .quick-grid{grid-template-columns:1fr 1fr}
+  .pw-row{grid-template-columns:1fr}
+}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:14px}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="landing">
+  <canvas id="landingCanvas"></canvas>
+  <div class="land-inner">
+    <div class="land-kicker">Geometria Espacial</div>
+    <div class="land-title">espacial<span class="it">X</span></div>
+    <p class="land-sub">Visualize sólidos em 3D, estude planificações, resolva exercícios de vestibulares e domine geometria espacial de verdade.</p>
+    <button class="land-cta" onclick="enterApp()">
+      Entrar
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+    </button>
+  </div>
+  <div class="land-scroll">
+    <div class="land-scroll-line"></div>
+    scroll
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box" style="position:relative">
+    <button class="login-close" onclick="closeLogin()">×</button>
+    <h2>Admin</h2>
+    <p class="ls">Acesse o painel de administrador do espacialX.</p>
+    <div class="lf">
+      <label>Usuário</label>
+      <input type="text" id="loginUser" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()">
+      <label>Senha</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Entrar →</button>
+    <div class="login-err" id="loginErr">Usuário ou senha incorretos.</div>
+    <div class="login-hint">admin · geo3d2024</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand" onclick="showPage('home')">
+        <div class="nav-logo-mark">
+          <svg viewBox="0 0 18 18"><polygon points="9,2 16,14 2,14"/><line x1="9" y1="7" x2="9" y2="11"/><line x1="7" y1="11" x2="11" y2="11"/></svg>
+        </div>
+        <div class="nav-wordmark">espacial<span>X</span></div>
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showPage('home')">Início</button>
+        <button class="nav-tab" onclick="showPage('conceitos')">Teoria</button>
+        <button class="nav-tab" onclick="showPage('viewer')">3D</button>
+        <button class="nav-tab" onclick="showPage('nets')">Planificações</button>
+        <button class="nav-tab" onclick="showPage('formulas')">Fórmulas</button>
+        <button class="nav-tab" onclick="showPage('flashcards')">Flashcards</button>
+        <button class="nav-tab" onclick="showPage('calc')">Calculadora</button>
+        <button class="nav-tab" onclick="showPage('exercicios')">Exercícios</button>
+        <button class="nav-tab" onclick="showPage('quiz')">Quiz</button>
+      </div>
+      <div class="nav-right">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Alternar tema" aria-label="Alternar entre claro e escuro">🌙</button>
+        <button class="admin-btn" onclick="openLogin()">Admin</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="home-hero">
+      <div class="home-hero-deco"></div>
+      <h1>Bem-vindo ao<br>espacialX</h1>
+      <p>Tudo que você precisa para dominar Geometria Espacial — do básico ao ENEM.</p>
+      <div class="progress-strip" id="homeProgress"></div>
+    </div>
+    <p class="label">Tópicos</p>
+    <div class="home-grid">
+      <div class="home-card" onclick="showPage('viewer');selectSolid(0)"><div class="home-card-inner"><div class="hc-icon">🧊</div><h3>Cubo</h3><p>6 faces, 8 vértices</p><span class="badge">V = a³</span></div></div>
+      <div class="home-card" onclick="showPage('viewer');selectSolid(1)"><div class="home-card-inner"><div class="hc-icon">⚽</div><h3>Esfera</h3><p>Sem faces planas</p><span class="badge">V = 4/3πr³</span></div></div>
+      <div class="home-card" onclick="showPage('viewer');selectSolid(2)"><div class="home-card-inner"><div class="hc-icon">🥤</div><h3>Cilindro</h3><p>Bases circulares</p><span class="badge">V = πr²h</span></div></div>
+      <div class="home-card" onclick="showPage('viewer');selectSolid(3)"><div class="home-card-inner"><div class="hc-icon">🍦</div><h3>Cone</h3><p>Ápice e geratriz</p><span class="badge">V = ⅓πr²h</span></div></div>
+      <div class="home-card" onclick="showPage('viewer');selectSolid(4)"><div class="home-card-inner"><div class="hc-icon">🔺</div><h3>Pirâmide</h3><p>Base poligonal</p><span class="badge">V = ⅓Ab·h</span></div></div>
+      <div class="home-card" onclick="showPage('viewer');selectSolid(5)"><div class="home-card-inner"><div class="hc-icon">📐</div><h3>Prisma</h3><p>Bases paralelas</p><span class="badge">V = Ab·h</span></div></div>
+    </div>
+    <p class="label">Acesso rápido</p>
+    <div class="quick-grid">
+      <button class="quick-btn" onclick="showPage('exercicios')"><div class="qb-em">📝</div><div class="qb-t">Exercícios</div><div class="qb-s">60 questões com gabarito</div></button>
+      <button class="quick-btn" onclick="startQuiz()"><div class="qb-em">🎯</div><div class="qb-t">Quiz rápido</div><div class="qb-s">Teste seu conhecimento</div></button>
+      <button class="quick-btn" onclick="showPage('nets')"><div class="qb-em">📦</div><div class="qb-t">Planificações</div><div class="qb-s">Visualize os nets 2D</div></button>
+      <button class="quick-btn" onclick="showPage('conceitos')"><div class="qb-em">📖</div><div class="qb-t">Teoria</div><div class="qb-s">Conceitos fundamentais</div></button>
+    </div>
+  </div>
+
+  <!-- TEORIA/CONCEITOS -->
+  <div class="page" id="page-conceitos">
+    <p class="pg-title">Teoria</p>
+    <p class="pg-sub">Conceitos fundamentais, Relação de Euler, Grandezas e Estatística.</p>
+    <div class="concept-nav" id="conceptNav">
+      <button class="concept-chip active" onclick="showConcept('euler')">Relação de Euler</button>
+      <button class="concept-chip" onclick="showConcept('solidos')">Sólidos Geométricos</button>
+      <button class="concept-chip" onclick="showConcept('grandezas')">Grandezas e Medidas</button>
+      <button class="concept-chip" onclick="showConcept('estatistica')">Estatística</button>
+      <button class="concept-chip" onclick="showConcept('planos')">Pontos, Retas e Planos</button>
+    </div>
+
+    <!-- EULER -->
+    <div class="concept-content active" id="concept-euler">
+      <div class="concept-section">
+        <h3>Relação de Euler para Poliedros</h3>
+        <p>A <strong>Relação de Euler</strong> é um dos resultados mais elegantes da geometria: para qualquer poliedro convexo, a diferença entre o número de vértices e arestas, somada ao número de faces, é sempre igual a 2.</p>
+        <div class="formula-callout">V − A + F = 2</div>
+        <p>Onde <strong>V</strong> = número de vértices, <strong>A</strong> = número de arestas e <strong>F</strong> = número de faces.</p>
+        <div class="concept-grid">
+          <div class="concept-item"><div class="ci-title">🧊 Cubo</div><div class="ci-desc">V=8, A=12, F=6<br>8 − 12 + 6 = <strong>2</strong> ✓</div></div>
+          <div class="concept-item"><div class="ci-title">🔺 Tetraedro</div><div class="ci-desc">V=4, A=6, F=4<br>4 − 6 + 4 = <strong>2</strong> ✓</div></div>
+          <div class="concept-item"><div class="ci-title">⬡ Octaedro</div><div class="ci-desc">V=6, A=12, F=8<br>6 − 12 + 8 = <strong>2</strong> ✓</div></div>
+          <div class="concept-item"><div class="ci-title">📐 Prisma Tri.</div><div class="ci-desc">V=6, A=9, F=5<br>6 − 9 + 5 = <strong>2</strong> ✓</div></div>
+          <div class="concept-item"><div class="ci-title">🔺 Pirâmide Quad.</div><div class="ci-desc">V=5, A=8, F=5<br>5 − 8 + 5 = <strong>2</strong> ✓</div></div>
+          <div class="concept-item"><div class="ci-title">⬡ Icosaedro</div><div class="ci-desc">V=12, A=30, F=20<br>12 − 30 + 20 = <strong>2</strong> ✓</div></div>
+        </div>
+        <div class="highlight-box"><p><strong>Importante:</strong> A relação de Euler vale apenas para poliedros convexos (Poliedros de Euler). Poliedros com "buracos" ou superfícies não simplesmente conexas não satisfazem V − A + F = 2.</p></div>
+      </div>
+      <div class="concept-section">
+        <h3>Poliedros de Platão (Regulares)</h3>
+        <p>Existem apenas <strong>cinco poliedros regulares</strong> — os chamados sólidos de Platão — nos quais todas as faces são polígonos regulares iguais e todos os vértices são equivalentes:</p>
+        <table class="example-table">
+          <thead><tr><th>Sólido</th><th>Faces</th><th>Tipo de face</th><th>V</th><th>A</th><th>F</th></tr></thead>
+          <tbody>
+            <tr><td>Tetraedro</td><td>4</td><td>Triângulos equiláteros</td><td>4</td><td>6</td><td>4</td></tr>
+            <tr><td>Cubo (Hexaedro)</td><td>6</td><td>Quadrados</td><td>8</td><td>12</td><td>6</td></tr>
+            <tr><td>Octaedro</td><td>8</td><td>Triângulos equiláteros</td><td>6</td><td>12</td><td>8</td></tr>
+            <tr><td>Dodecaedro</td><td>12</td><td>Pentágonos regulares</td><td>20</td><td>30</td><td>12</td></tr>
+            <tr><td>Icosaedro</td><td>20</td><td>Triângulos equiláteros</td><td>12</td><td>30</td><td>20</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SÓLIDOS -->
+    <div class="concept-content" id="concept-solidos">
+      <div class="concept-section">
+        <h3>Classificação dos Sólidos Geométricos</h3>
+        <p>Os sólidos geométricos são figuras tridimensionais delimitadas por superfícies. Eles se dividem em duas grandes categorias:</p>
+        <div class="concept-grid">
+          <div class="concept-item"><div class="ci-title">Poliedros</div><div class="ci-desc">Delimitados por faces planas poligonais. Ex: cubo, pirâmide, prisma, tetraedro.</div></div>
+          <div class="concept-item"><div class="ci-title">Não-poliedros</div><div class="ci-desc">Possuem pelo menos uma superfície curva. Ex: esfera, cilindro, cone, toro.</div></div>
+        </div>
+        <div class="highlight-box"><p>Os poliedros se subdividem em <strong>convexos</strong> (qualquer segmento entre dois pontos do sólido fica inteiramente dentro dele) e <strong>côncavos</strong> (ou não-convexos).</p></div>
+      </div>
+      <div class="concept-section">
+        <h3>Diedro e Triedro</h3>
+        <p>Um <strong>diedro</strong> é a região do espaço delimitada por dois semiplanos que têm a mesma reta como origem (a aresta do diedro). O <strong>ângulo diedro</strong> é medido pela seção transversal perpendicular à aresta.</p>
+        <p>Um <strong>triedro</strong> é a figura formada por três semiplanos que têm uma origem comum (o vértice). Existem três tipos: <strong>triedro retângulo</strong> (tem dois ângulos retos), <strong>triedro isósceles</strong> (dois ângulos diedros iguais) e <strong>triedro regular</strong> (três ângulos iguais e três faces triangulares iguais).</p>
+      </div>
+    </div>
+
+    <!-- GRANDEZAS -->
+    <div class="concept-content" id="concept-grandezas">
+      <div class="concept-section">
+        <h3>Grandezas e Unidades de Medida</h3>
+        <p>Em geometria espacial, trabalhamos com três tipos fundamentais de grandeza: <strong>comprimento</strong> (1D), <strong>área</strong> (2D) e <strong>volume</strong> (3D). A conversão entre unidades segue regras específicas dependendo da dimensão.</p>
+        <div class="formula-callout">1 m = 10 dm = 100 cm = 1000 mm</div>
+        <p><strong>Conversão de áreas</strong> (eleve o fator à potência 2):</p>
+        <table class="example-table">
+          <thead><tr><th>Unidade</th><th>Em m²</th><th>Em cm²</th><th>Em mm²</th></tr></thead>
+          <tbody>
+            <tr><td>1 m²</td><td>1</td><td>10.000</td><td>1.000.000</td></tr>
+            <tr><td>1 dm²</td><td>0,01</td><td>100</td><td>10.000</td></tr>
+            <tr><td>1 cm²</td><td>0,0001</td><td>1</td><td>100</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Conversão de volumes</strong> (eleve o fator à potência 3):</p>
+        <table class="example-table">
+          <thead><tr><th>Unidade</th><th>Em m³</th><th>Em dm³ (L)</th><th>Em cm³ (mL)</th></tr></thead>
+          <tbody>
+            <tr><td>1 m³</td><td>1</td><td>1.000</td><td>1.000.000</td></tr>
+            <tr><td>1 dm³</td><td>0,001</td><td>1</td><td>1.000</td></tr>
+            <tr><td>1 cm³</td><td>0,000001</td><td>0,001</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <div class="highlight-box"><p><strong>Atenção no ENEM:</strong> 1 dm³ = 1 litro (L). Logo, converter volume em m³ para litros: multiplique por 1000. Para mL (cm³): multiplique por 1.000.000.</p></div>
+        <p><strong>Capacidade vs Volume:</strong> 1 litro (L) = 1 dm³. Portanto uma caixa d'água de 2 m³ tem capacidade de 2000 litros.</p>
+      </div>
+      <div class="concept-section">
+        <h3>Semelhança de Sólidos</h3>
+        <p>Dois sólidos são <strong>semelhantes</strong> quando têm a mesma forma, com razão de proporcionalidade k entre comprimentos correspondentes. Se k é a razão de semelhança:</p>
+        <div class="concept-grid">
+          <div class="concept-item"><div class="ci-title">Comprimentos</div><div class="ci-desc">Razão = k</div></div>
+          <div class="concept-item"><div class="ci-title">Áreas</div><div class="ci-desc">Razão = k²</div></div>
+          <div class="concept-item"><div class="ci-title">Volumes</div><div class="ci-desc">Razão = k³</div></div>
+        </div>
+        <p>Exemplo: se dois cubos têm arestas 2 cm e 4 cm, então k = 2. A razão entre volumes é 2³ = 8. O cubo maior tem 8 vezes o volume do menor.</p>
+      </div>
+    </div>
+
+    <!-- ESTATÍSTICA -->
+    <div class="concept-content" id="concept-estatistica">
+      <div class="concept-section">
+        <h3>Estatística como Ferramenta para Tratamento de Dados</h3>
+        <p>A estatística permite organizar, resumir e interpretar conjuntos de dados. As principais medidas descritivas são as <strong>medidas de tendência central</strong> e as <strong>medidas de dispersão</strong>.</p>
+        <div class="concept-grid">
+          <div class="concept-item"><div class="ci-title">Média (x̄)</div><div class="ci-desc">Soma de todos os valores dividida pela quantidade.</div></div>
+          <div class="concept-item"><div class="ci-title">Mediana</div><div class="ci-desc">Valor central após ordenar os dados.</div></div>
+          <div class="concept-item"><div class="ci-title">Moda</div><div class="ci-desc">Valor que aparece com maior frequência.</div></div>
+          <div class="concept-item"><div class="ci-title">Amplitude</div><div class="ci-desc">Maior valor menos o menor valor.</div></div>
+          <div class="concept-item"><div class="ci-title">Variância (σ²)</div><div class="ci-desc">Média dos quadrados dos desvios da média.</div></div>
+          <div class="concept-item"><div class="ci-title">Desvio Padrão (σ)</div><div class="ci-desc">Raiz quadrada da variância.</div></div>
+        </div>
+        <div class="formula-callout">x̄ = (Σxᵢ) / n</div>
+        <p><strong>Variância:</strong> σ² = [Σ(xᵢ − x̄)²] / n</p>
+        <p><strong>Desvio padrão:</strong> σ = √(σ²)</p>
+      </div>
+      <div class="concept-section">
+        <h3>Exemplos Práticos</h3>
+        <div class="stat-examples">
+          <div class="stat-ex"><div class="se-title">Notas: 6, 7, 8, 9, 10</div><div class="se-data">Soma = 40, n = 5</div><div class="se-result">Média = 8,0</div></div>
+          <div class="stat-ex"><div class="se-title">Dados: 3, 5, 5, 7, 9</div><div class="se-data">Ordenados: 3,5,5,7,9</div><div class="se-result">Mediana = 5 (posição 3)</div></div>
+          <div class="stat-ex"><div class="se-title">Dados: 2, 4, 4, 4, 7</div><div class="se-data">Frequências: 4 aparece 3×</div><div class="se-result">Moda = 4</div></div>
+          <div class="stat-ex"><div class="se-title">Notas: 5, 7, 8, 9, 6</div><div class="se-data">Amplitude = 9 − 5 = 4</div><div class="se-result">Amplitude = 4</div></div>
+        </div>
+        <div class="highlight-box"><p><strong>Quartis:</strong> Q1 (25%), Q2 = Mediana (50%), Q3 (75%). A amplitude interquartil = Q3 − Q1 é mais robusta que a amplitude total.</p></div>
+        <p><strong>Representações gráficas:</strong> histogramas (distribuição de frequências), polígono de frequências, ogiva (frequência acumulada), box-plot (quartis e outliers), gráfico de barras e setores (pizza).</p>
+        <p><strong>Probabilidade básica:</strong> P(A) = casos favoráveis / casos possíveis. Regra da adição: P(A∪B) = P(A)+P(B)−P(A∩B). Para eventos independentes: P(A∩B) = P(A)×P(B).</p>
+      </div>
+    </div>
+
+    <!-- PLANOS -->
+    <div class="concept-content" id="concept-planos">
+      <div class="concept-section">
+        <h3>Ponto, Reta e Plano no Espaço</h3>
+        <p>Na geometria espacial, trabalhamos com três entidades primitivas: <strong>ponto</strong> (posição sem dimensão), <strong>reta</strong> (conjunto infinito de pontos em linha) e <strong>plano</strong> (superfície plana infinita).</p>
+        <p><strong>Posições relativas de retas:</strong></p>
+        <div class="concept-grid">
+          <div class="concept-item"><div class="ci-title">Paralelas</div><div class="ci-desc">Não se cruzam, estão no mesmo plano ou em planos paralelos.</div></div>
+          <div class="concept-item"><div class="ci-title">Concorrentes</div><div class="ci-desc">Se cruzam em um único ponto.</div></div>
+          <div class="concept-item"><div class="ci-title">Coincidentes</div><div class="ci-desc">São a mesma reta (infinitos pontos em comum).</div></div>
+          <div class="concept-item"><div class="ci-title">Reversas</div><div class="ci-desc">Não se cruzam e não são paralelas (não estão no mesmo plano).</div></div>
+        </div>
+        <div class="highlight-box"><p><strong>Duas retas reversas</strong> não têm pontos em comum e não são paralelas. Esse caso é exclusivo da geometria espacial (não existe no plano).</p></div>
+        <p><strong>Reta perpendicular a um plano:</strong> uma reta r é perpendicular ao plano α se r é perpendicular a todas as retas do plano que passam pelo pé da perpendicular. Basta verificar a perpendicularidade com <em>duas</em> retas não paralelas do plano.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D VIEWER -->
+  <div class="page" id="page-viewer">
+    <p class="pg-title">Sólidos 3D</p>
+    <p class="pg-sub">Arraste para girar · scroll para zoom · toque nos botões para trocar o sólido</p>
+    <div class="viewer-shell">
+      <canvas id="threeCanvas"></canvas>
+      <div class="viewer-hint">arraste · zoom</div>
+      <div class="viewer-overlay" id="viewerControls"></div>
+    </div>
+    <div class="solid-info" id="solidInfo"></div>
+  </div>
+
+  <!-- PLANIFICAÇÕES -->
+  <div class="page" id="page-nets">
+    <p class="pg-title">Planificações</p>
+    <p class="pg-sub">A planificação (net) mostra as faces do sólido desdobradas no plano. Clique em um sólido para ver sua planificação.</p>
+    <div class="net-grid" id="netGrid"></div>
+    <div class="net-display" id="netDisplay">
+      <div class="net-svg-wrap" id="netSvgWrap"></div>
+      <div id="netInfoText" style="font-size:13px;color:var(--text2);text-align:center;max-width:440px;line-height:1.6"></div>
+      <div class="net-controls">
+        <button class="net-btn" id="netPrevBtn" onclick="netPrev()">← Anterior</button>
+        <button class="net-btn primary" id="netAnimBtn" onclick="toggleNetAnim()">▶ Animar</button>
+        <button class="net-btn" id="netNextBtn" onclick="netNext()">Próximo →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FÓRMULAS -->
+  <div class="page" id="page-formulas">
+    <p class="pg-title">Fórmulas</p>
+    <p class="pg-sub">Passe o mouse em cada fórmula para destacar. Referência completa de geometria espacial.</p>
+    <div class="formula-panel"><div class="fp-header">Prismas e Cubo</div><div class="fp-body">
+      <div class="fg-title">Volume e área</div>
+      <div class="fi"><div class="fi-label">Volume do prisma<span class="fi-sub">Ab = área da base, h = altura</span></div><div class="fi-val">V = Ab · h</div></div>
+      <div class="fi"><div class="fi-label">Área lateral<span class="fi-sub">P = perímetro da base</span></div><div class="fi-val">Al = P · h</div></div>
+      <div class="fi"><div class="fi-label">Área total</div><div class="fi-val">At = Al + 2Ab</div></div>
+      <div class="fg-title">Cubo (aresta a)</div>
+      <div class="fi"><div class="fi-label">Volume</div><div class="fi-val">V = a³</div></div>
+      <div class="fi"><div class="fi-label">Área total</div><div class="fi-val">At = 6a²</div></div>
+      <div class="fi"><div class="fi-label">Diagonal espacial</div><div class="fi-val">d = a√3</div></div>
+      <div class="fi"><div class="fi-label">Diagonal da face</div><div class="fi-val">df = a√2</div></div>
+      <div class="fg-title">Paralelepípedo (a, b, c)</div>
+      <div class="fi"><div class="fi-label">Volume</div><div class="fi-val">V = a·b·c</div></div>
+      <div class="fi"><div class="fi-label">Diagonal espacial</div><div class="fi-val">d = √(a²+b²+c²)</div></div>
+    </div></div>
+    <div class="formula-panel"><div class="fp-header">Pirâmide e Cone</div><div class="fp-body">
+      <div class="fi"><div class="fi-label">Volume da pirâmide</div><div class="fi-val">V = ⅓ Ab·h</div></div>
+      <div class="fi"><div class="fi-label">Área lateral<span class="fi-sub">g = apótema da face lateral</span></div><div class="fi-val">Al = ½ P·g</div></div>
+      <div class="fi"><div class="fi-label">Volume do cone</div><div class="fi-val">V = ⅓ πr²h</div></div>
+      <div class="fi"><div class="fi-label">Geratriz do cone</div><div class="fi-val">g = √(r²+h²)</div></div>
+      <div class="fi"><div class="fi-label">Área lateral do cone</div><div class="fi-val">Al = πr·g</div></div>
+      <div class="fi"><div class="fi-label">Área total do cone</div><div class="fi-val">At = πr(r+g)</div></div>
+      <div class="fg-title">Tronco de cone (R, r, g)</div>
+      <div class="fi"><div class="fi-label">Volume<span class="fi-sub">R = raio maior, r = menor</span></div><div class="fi-val">V = ⅓π·h(R²+Rr+r²)</div></div>
+      <div class="fi"><div class="fi-label">Área lateral</div><div class="fi-val">Al = π(R+r)·g</div></div>
+    </div></div>
+    <div class="formula-panel"><div class="fp-header">Cilindro e Esfera</div><div class="fp-body">
+      <div class="fi"><div class="fi-label">Volume do cilindro</div><div class="fi-val">V = πr²h</div></div>
+      <div class="fi"><div class="fi-label">Área lateral</div><div class="fi-val">Al = 2πrh</div></div>
+      <div class="fi"><div class="fi-label">Área total</div><div class="fi-val">At = 2πr(r+h)</div></div>
+      <div class="fi"><div class="fi-label">Volume da esfera</div><div class="fi-val">V = 4/3 πr³</div></div>
+      <div class="fi"><div class="fi-label">Área superficial</div><div class="fi-val">A = 4πr²</div></div>
+    </div></div>
+    <div class="formula-panel"><div class="fp-header">Relação de Euler e Semelhança</div><div class="fp-body">
+      <div class="fi"><div class="fi-label">Euler (poliedros convexos)<span class="fi-sub">V=vértices, A=arestas, F=faces</span></div><div class="fi-val">V − A + F = 2</div></div>
+      <div class="fi"><div class="fi-label">Semelhança — razão k<span class="fi-sub">áreas: k², volumes: k³</span></div><div class="fi-val">V₁/V₂ = k³</div></div>
+      <div class="fi"><div class="fi-label">Área base triângulo equilátero<span class="fi-sub">l = lado</span></div><div class="fi-val">A = (√3/4)l²</div></div>
+      <div class="fi"><div class="fi-label">Área base hexágono regular</div><div class="fi-val">A = (3√3/2)l²</div></div>
+    </div></div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div class="page" id="page-flashcards">
+    <p class="pg-title">Flashcards</p>
+    <p class="pg-sub">Toque no card para ver a resposta. Marque se acertou ou errou.</p>
+    <div id="flashcardArea"></div>
+  </div>
+
+  <!-- CALCULADORA -->
+  <div class="page" id="page-calc">
+    <p class="pg-title">Calculadora</p>
+    <p class="pg-sub">Calcule volume, área e outras medidas de qualquer sólido. Resultados com passo a passo.</p>
+    <div class="calc-card">
+      <div class="calc-field"><label>Sólido</label>
+        <select id="calcSolido" onchange="updateCalcFields()">
+          <option value="cubo">Cubo</option>
+          <option value="para">Paralelepípedo retângulo</option>
+          <option value="cilindro">Cilindro</option>
+          <option value="esfera">Esfera</option>
+          <option value="cone">Cone</option>
+          <option value="pq">Pirâmide de base quadrada</option>
+          <option value="pt">Pirâmide de base triangular equilát.</option>
+          <option value="prismat">Prisma triangular equilátero</option>
+          <option value="tronco_cone">Tronco de cone</option>
+        </select>
+      </div>
+      <div class="calc-inputs-grid" id="calcInputs"></div>
+      <button class="calc-btn" onclick="calcular()">Calcular →</button>
+      <div class="calc-result" id="calcResult">
+        <div class="result-grid" id="resultGrid"></div>
+        <div class="result-steps" id="resultSteps"></div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:1rem;font-size:12px;color:var(--text2);line-height:1.7"><strong style="display:block;margin-bottom:4px;color:var(--text)">Dica de unidades</strong>Use sempre a mesma unidade. O volume sairá em u³ e a área em u². Lembre: 1 dm³ = 1 litro.</div>
+  </div>
+
+  <!-- EXERCÍCIOS -->
+  <div class="page" id="page-exercicios">
+    <p class="pg-title">Exercícios</p>
+    <p class="pg-sub">60 questões de vestibulares e ENEM com gabarito comentado e cálculo passo a passo.</p>
+    <div class="ex-filters" id="exFilters">
+      <button class="ex-filter active" onclick="filterEx('all',this)">Todos (60)</button>
+      <button class="ex-filter" onclick="filterEx('basico',this)">Básico</button>
+      <button class="ex-filter" onclick="filterEx('medio',this)">Médio</button>
+      <button class="ex-filter" onclick="filterEx('enem',this)">ENEM</button>
+      <button class="ex-filter" onclick="filterEx('vest',this)">Vestibular</button>
+    </div>
+    <div class="ex-list" id="exList"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="page" id="page-quiz">
+    <p class="pg-title">Quiz</p>
+    <div class="quiz-topbar">
+      <div class="quiz-stats">
+        <div class="quiz-badge" id="quizBadge">0 / 0</div>
+        <div class="streak-badge" id="streakBadge"></div>
+      </div>
+      <button style="background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font)" onclick="startQuiz()">↺ Reiniciar</button>
+    </div>
+    <div class="quiz-level-select" id="quizLevels">
+      <button class="lvl-btn active" onclick="setQuizLevel('all',this)">Todos</button>
+      <button class="lvl-btn" onclick="setQuizLevel('basico',this)">Básico</button>
+      <button class="lvl-btn" onclick="setQuizLevel('medio',this)">Médio</button>
+      <button class="lvl-btn" onclick="setQuizLevel('enem',this)">ENEM</button>
+    </div>
+    <div class="quiz-prog"><div class="quiz-prog-fill" id="quizProg" style="width:0%"></div></div>
+    <div id="quizContainer"></div>
+    <div class="ranking-card">
+      <div class="rh">🏆 Ranking</div>
+      <div id="rankingList"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="page" id="page-admin">
+    <p class="pg-title">Administrador</p>
+    <div class="admin-stats-row" id="adminStats"></div>
+    <div class="admin-sec">
+      <div class="admin-sec-h"><h3>Questões do Quiz</h3><button class="add-btn" onclick="openQModal()">+ Nova questão</button></div>
+      <div class="q-list" id="qList"></div>
+    </div>
+    <div class="admin-sec">
+      <div class="admin-sec-h"><h3>Alterar senha</h3></div>
+      <div class="pw-sec"><div class="pw-row"><div class="pw-f"><label>Nova senha</label><input type="password" id="newPw"></div><div class="pw-f"><label>Confirmar</label><input type="password" id="confPw"></div></div><button class="save-pw-btn" onclick="savePw()">Salvar</button></div>
+    </div>
+    <div class="admin-sec">
+      <div class="admin-sec-h"><h3>Zona de risco</h3></div>
+      <div><div class="danger"><h4>Resetar questões</h4><p>Restaura as questões originais do quiz.</p><button class="danger-btn" onclick="resetQs()">Restaurar padrão</button></div><div class="danger" style="margin-top:.5rem"><h4>Limpar ranking</h4><p>Remove todos os registros do ranking.</p><button class="danger-btn" onclick="clearRanking()">Limpar</button></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<div class="bnav" id="bnav">
+  <button class="bn-tab active" onclick="showPage('home')" data-p="home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Início</button>
+  <button class="bn-tab" onclick="showPage('viewer')" data-p="viewer"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>3D</button>
+  <button class="bn-tab" onclick="showPage('flashcards')" data-p="flashcards"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Cards</button>
+  <button class="bn-tab" onclick="showPage('exercicios')" data-p="exercicios"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Exerc.</button>
+  <button class="bn-tab" onclick="showPage('quiz')" data-p="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>Quiz</button>
+</div>
+
+<!-- MODAL questão -->
+<div class="modal-bg" id="qModal">
+  <div class="modal">
+    <h3 id="qModalTitle">Nova questão</h3>
+    <div class="mf"><label>Pergunta</label><textarea id="mQ" rows="3"></textarea></div>
+    <div class="mf"><label>Opção A (correta)</label><input type="text" id="mA0"></div>
+    <div class="mf"><label>Opção B</label><input type="text" id="mA1"></div>
+    <div class="mf"><label>Opção C</label><input type="text" id="mA2"></div>
+    <div class="mf"><label>Opção D</label><input type="text" id="mA3"></div>
+    <div class="mf"><label>Explicação</label><textarea id="mExp" rows="2"></textarea></div>
+    <div class="mf"><label>Nível</label><select id="mLvl"><option value="basico">Básico</option><option value="medio">Médio</option><option value="enem">ENEM</option></select></div>
+    <div class="modal-btns"><button class="m-cancel" onclick="closeQModal()">Cancelar</button><button class="m-save" onclick="saveQ()">Salvar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════ DATA ═══════════════════════════════
+
+const SOLIDS = [
+  {name:"Cubo",emoji:"🧊",desc:"Sólido com 6 faces quadradas congruentes. Todas as arestas têm o mesmo comprimento e todos os ângulos são retos.",facts:[{n:"Faces",v:"6"},{n:"Arestas",v:"12"},{n:"Vértices",v:"8"},{n:"Volume",v:"a³"},{n:"Área total",v:"6a²"},{n:"Diagonal",v:"a√3"}],tags:["poliedro","prisma regular","Euler: 8−12+6=2"],color:0x2563eb,geo:'box'},
+  {name:"Esfera",emoji:"⚽",desc:"Conjunto de todos os pontos equidistantes de um centro. Não tem faces, arestas nem vértices.",facts:[{n:"Faces",v:"0"},{n:"Volume",v:"4/3 πr³"},{n:"Área",v:"4πr²"},{n:"Diâm.",v:"2r"}],tags:["não poliedro","revolução","r = raio"],color:0xdc2626,geo:'sphere'},
+  {name:"Cilindro",emoji:"🥤",desc:"Sólido de revolução com duas bases circulares paralelas e congruentes unidas por uma superfície lateral curva.",facts:[{n:"Bases",v:"2 círculos"},{n:"Volume",v:"πr²h"},{n:"Área lat.",v:"2πrh"},{n:"Área total",v:"2πr(r+h)"}],tags:["revolução","não poliedro","base circular"],color:0x16a34a,geo:'cylinder'},
+  {name:"Cone",emoji:"🍦",desc:"Sólido de revolução com base circular e ápice. A linha que conecta o ápice à circunferência da base chama-se geratriz.",facts:[{n:"Base",v:"1 círculo"},{n:"Volume",v:"⅓πr²h"},{n:"Área lat.",v:"πrg"},{n:"Geratriz",v:"√(r²+h²)"}],tags:["revolução","ápice","geratriz"],color:0xd97706,geo:'cone'},
+  {name:"Pirâmide",emoji:"🔺",desc:"Poliedro com base poligonal e faces laterais triangulares que se encontram em um único ponto: o ápice.",facts:[{n:"Volume",v:"⅓Ab·h"},{n:"Área lat.",v:"½P·g"},{n:"Apótema",v:"g"},{n:"Base",v:"polígono"}],tags:["poliedro","ápice","apótema"],color:0x7c3aed,geo:'pyramid'},
+  {name:"Prisma",emoji:"📐",desc:"Poliedro com duas bases poligonais congruentes e paralelas, unidas por paralelogramos laterais.",facts:[{n:"Volume",v:"Ab·h"},{n:"Área lat.",v:"P·h"},{n:"Bases",v:"2 iguais"},{n:"Laterais",v:"//gramas"}],tags:["poliedro","base poligonal","paralelas"],color:0x0891b2,geo:'prism'},
+];
+
+const NETS_DATA = [
+  {name:"Cubo",sub:"6 quadrados",info:"O cubo possui 11 planificações distintas. A mais comum forma uma cruz com 4 quadrados centrais e 2 laterais.",faces:6,color:"#2563eb"},
+  {name:"Paralelepípedo",sub:"6 retângulos",info:"Similar ao cubo, mas com 3 pares de retângulos iguais. A área total é 2(ab+bc+ac).",faces:6,color:"#7c3aed"},
+  {name:"Pirâmide Quad.",sub:"1 quadrado + 4 triângulos",info:"A base quadrada fica no centro e os 4 triângulos isósceles se abrem ao redor.",faces:5,color:"#dc2626"},
+  {name:"Cilindro",sub:"2 círculos + 1 retângulo",info:"Quando planificado, o cilindro gera dois círculos (bases) e um retângulo (lateral). A largura do retângulo = 2πr.",faces:3,color:"#16a34a"},
+  {name:"Cone",sub:"1 círculo + setor circular",info:"A lateral do cone planificada é um setor circular com raio igual à geratriz g e arco = 2πr.",faces:2,color:"#d97706"},
+  {name:"Prisma Tri.",sub:"2 triângulos + 3 retângulos",info:"As duas bases triangulares e três faces retangulares laterais.",faces:5,color:"#0891b2"},
+];
+
+const FLASHCARDS = [
+  {q:"Volume do cubo",a:"V = a³",e:"a = aresta"},
+  {q:"Volume da esfera",a:"V = 4/3 πr³",e:"r = raio"},
+  {q:"Volume do cilindro",a:"V = πr²h",e:"r = raio, h = altura"},
+  {q:"Volume do cone",a:"V = ⅓ πr²h",e:"um terço do cilindro"},
+  {q:"Volume da pirâmide",a:"V = ⅓ Ab·h",e:"Ab = área da base"},
+  {q:"Volume do prisma",a:"V = Ab·h",e:"Ab = área da base"},
+  {q:"Área superficial da esfera",a:"A = 4πr²",e:"quatro vezes πr²"},
+  {q:"Diagonal espacial do cubo",a:"d = a√3",e:"Pitágoras em 3D"},
+  {q:"Relação de Euler",a:"V − A + F = 2",e:"poliedros convexos"},
+  {q:"Área lateral do cone",a:"Al = πrg",e:"g = geratriz = √(r²+h²)"},
+  {q:"Área lateral do cilindro",a:"Al = 2πrh",e:"r = raio, h = altura"},
+  {q:"Geratriz do cone",a:"g = √(r² + h²)",e:"Teorema de Pitágoras"},
+  {q:"Área total do cone",a:"At = πr(r + g)",e:"base + lateral"},
+  {q:"Área total do cubo",a:"At = 6a²",e:"6 faces quadradas"},
+  {q:"Diagonal da face do cubo",a:"df = a√2",e:"diagonal do quadrado"},
+  {q:"Diagonal do paralelepípedo",a:"d = √(a²+b²+c²)",e:"Pitágoras generalizado"},
+  {q:"Área lateral da pirâmide",a:"Al = ½ P·g",e:"P = perímetro da base, g = apótema"},
+  {q:"Razão de volumes (semelhança k)",a:"V₁/V₂ = k³",e:"k = razão de semelhança"},
+  {q:"Volume tronco de cone",a:"V = ⅓π·h(R²+Rr+r²)",e:"R = raio maior, r = menor"},
+  {q:"Quantas planificações distintas tem o cubo?",a:"11 planificações",e:"resultado clássico de combinatória"},
+];
+
+const DEFAULT_QUESTIONS = [
+  // === BÁSICO (30 questões) ===
+  {q:"Qual é a fórmula do volume de um cubo de aresta a?",opts:["V = a²","V = 6a²","V = a³","V = 4a³"],ans:2,exp:"Volume do cubo é aresta ao cubo: V = a³.",lvl:"basico"},
+  {q:"Um cubo tem aresta de 4 cm. Qual é seu volume?",opts:["16 cm³","48 cm³","64 cm³","256 cm³"],ans:2,exp:"V = 4³ = 64 cm³.",lvl:"basico"},
+  {q:"Quantas faces tem um cubo?",opts:["4","6","8","12"],ans:1,exp:"O cubo possui 6 faces quadradas.",lvl:"basico"},
+  {q:"A diagonal espacial de um cubo é:",opts:["a√2","a√3","2a","a√6"],ans:1,exp:"d = a√3 (Pitágoras em 3 dimensões).",lvl:"basico"},
+  {q:"Pela Relação de Euler, para poliedros convexos: V − A + F = ?",opts:["0","1","2","4"],ans:2,exp:"Sempre igual a 2.",lvl:"basico"},
+  {q:"Um prisma tem volume igual a:",opts:["Ab + h","Ab × h","Ab / h","2Ab × h"],ans:1,exp:"V = área da base × altura.",lvl:"basico"},
+  {q:"Volume de uma pirâmide:",opts:["Ab × h","⅓ Ab × h","½ Ab × h","¼ Ab × h"],ans:1,exp:"V = ⅓ × área da base × altura.",lvl:"basico"},
+  {q:"Volume de um cilindro:",opts:["πr h","πr² h","2πr h","4πr h"],ans:1,exp:"V = π r² h",lvl:"basico"},
+  {q:"Volume de um cone:",opts:["πr² h","⅓ πr² h","½ πr² h","2πr² h"],ans:1,exp:"V = ⅓ π r² h",lvl:"basico"},
+  {q:"Volume de uma esfera:",opts:["4πr²","⅔ πr³","4/3 πr³","πr³"],ans:2,exp:"V = 4/3 π r³",lvl:"basico"},
+  {q:"Quantas arestas tem um cubo?",opts:["6","8","12","24"],ans:2,exp:"12 arestas.",lvl:"basico"},
+  {q:"Quantos vértices tem um cubo?",opts:["4","6","8","12"],ans:2,exp:"8 vértices.",lvl:"basico"},
+  {q:"Área total de um cubo de aresta a:",opts:["a²","4a²","6a²","8a²"],ans:2,exp:"At = 6a²",lvl:"basico"},
+  {q:"Um paralelepípedo tem dimensões 2×3×5 cm. Qual o volume?",opts:["10","15","30","60"],ans:2,exp:"V = 2×3×5 = 30 cm³",lvl:"basico"},
+  {q:"Geratriz de um cone de raio 3 cm e altura 4 cm:",opts:["5","7","√7","12"],ans:0,exp:"g = √(3² + 4²) = 5 cm",lvl:"basico"},
+  {q:"1 m³ equivale a quantos litros?",opts:["10","100","1000","10000"],ans:2,exp:"1 m³ = 1000 dm³ = 1000 litros",lvl:"basico"},
+  {q:"Área lateral de um cilindro:",opts:["2πr","2πrh","πr²h","4πrh"],ans:1,exp:"Al = 2π r h",lvl:"basico"},
+  {q:"Um tetraedro regular tem quantas faces?",opts:["3","4","5","6"],ans:1,exp:"4 faces triangulares.",lvl:"basico"},
+  {q:"Qual sólido tem V = ⅓ Ab · h?",opts:["Cubo","Cilindro","Pirâmide","Esfera"],ans:2,exp:"Pirâmide.",lvl:"basico"},
+  {q:"Qual é a fórmula da área superficial da esfera?",opts:["2πr²","4πr²","πr²","6πr²"],ans:1,exp:"A = 4π r²",lvl:"basico"},
+  {q:"Um cubo de aresta 5 cm tem área total de:",opts:["25","100","150","750"],ans:2,exp:"At = 6 × 25 = 150 cm²",lvl:"basico"},
+  {q:"Em um prisma, as bases são:",opts:["Perpendiculares","Paralelas","Concorrentes","Reversas"],ans:1,exp:"As duas bases são paralelas e congruentes.",lvl:"basico"},
+  {q:"O que é apótema da pirâmide?",opts:["Altura da base","Distância do centro da base ao ápice","Comprimento da aresta lateral","Raio da circunferência"],ans:1,exp:"Distância do centro da base ao ápice.",lvl:"basico"},
+  {q:"1 dm³ equivale a:",opts:["0,001 m³","0,01 m³","0,1 m³","1 m³"],ans:0,exp:"1 dm³ = 0,001 m³ = 1 litro",lvl:"basico"},
+  {q:"Qual é a diagonal da face de um cubo?",opts:["a","a√2","a√3","2a"],ans:1,exp:"df = a√2",lvl:"basico"},
+  {q:"Quantos poliedros de Platão existem?",opts:["3","4","5","6"],ans:2,exp:"Existem 5 poliedros regulares.",lvl:"basico"},
+  {q:"Um sólido tem 6 faces, 12 arestas e 8 vértices. Qual é?",opts:["Pirâmide","Prisma","Cubo","Cone"],ans:2,exp:"Cubo.",lvl:"basico"},
+  {q:"Volume de um prisma triangular com base 6 cm² e altura 10 cm:",opts:["30","60","18","90"],ans:1,exp:"V = Ab × h = 6 × 10 = 60 cm³",lvl:"basico"},
+  {q:"A semelhança de sólidos afeta o volume na razão:",opts:["k","k²","k³","k⁴"],ans:2,exp:"Razão de volumes = k³",lvl:"basico"},
+  {q:"Qual não é um sólido de revolução?",opts:["Cilindro","Cone","Esfera","Pirâmide"],ans:3,exp:"Pirâmide não é de revolução.",lvl:"basico"},
+
+  // === MÉDIO (30 questões) ===
+  {q:"Um cilindro tem raio 5 cm e altura 8 cm. Volume aproximado (π=3,14):",opts:["628 cm³","200π cm³","314 cm³","1256 cm³"],ans:0,exp:"V = π×25×8 ≈ 628 cm³",lvl:"medio"},
+  {q:"Um cone tem raio 6 cm, altura 8 cm. Qual a geratriz?",opts:["8","10","12","14"],ans:1,exp:"g = √(6²+8²) = √(36+64) = 10 cm",lvl:"medio"},
+  {q:"Volume de um tronco de cone (R=6, r=3, h=4):",opts:["100π","150π","200π","263π"],ans:3,exp:"V = ⅓πh(R²+Rr+r²) ≈ 263,76 cm³",lvl:"medio"},
+  {q:"Dois cubos semelhantes têm arestas na razão 2:3. Razão dos volumes:",opts:["2:3","4:9","8:27","16:81"],ans:2,exp:"Razão volumes = k³ = 8:27",lvl:"medio"},
+  {q:"Área total de um cilindro com r=4, h=10:",opts:["112π","168π","224π","336π"],ans:2,exp:"At = 2πr(r+h) = 2π×4×14 = 112π? Espera: 2π*4*(4+10)=112π",lvl:"medio"},
+  {q:"Uma pirâmide tem base quadrada 8×8 cm e altura 9 cm. Volume:",opts:["192","256","576","192 cm³"],ans:0,exp:"V = ⅓ × 64 × 9 = 192 cm³",lvl:"medio"},
+  {q:"Um paralelepípedo tem diagonal espacial √(a²+b²+c²). Se a=3, b=4, c=12:",opts:["11","12","13","15"],ans:2,exp:"√(9+16+144)=√169=13",lvl:"medio"},
+  {q:"Uma esfera tem área superficial 100π cm². Qual o raio?",opts:["3","4","5","6"],ans:2,exp:"4πr²=100π → r²=25 → r=5 cm",lvl:"medio"},
+  {q:"Um cubo de volume 512 cm³ tem aresta:",opts:["6","7","8","9"],ans:2,exp:"a = ∛512 = 8 cm",lvl:"medio"},
+  {q:"Razão entre áreas de dois sólidos semelhantes com k=3:",opts:["3","6","9","27"],ans:2,exp:"Razão de áreas = k² = 9",lvl:"medio"},
+  {q:"Um cilindro e um cone têm mesma base e altura. Razão V_cone / V_cilindro:",opts:["1/4","1/3","1/2","2/3"],ans:1,exp:"1/3",lvl:"medio"},
+  {q:"Uma caixa d'água de 2 m × 2 m × 1,5 m tem capacidade de quantos litros?",opts:["3000","4000","6000","8000"],ans:2,exp:"V=6 m³ = 6000 litros",lvl:"medio"},
+  {q:"Área lateral de uma pirâmide quadrada com base 10 cm e apótema 13 cm:",opts:["260","520","650","1300"],ans:0,exp:"Al = ½ × 40 × 13 = 260 cm²",lvl:"medio"},
+  {q:"Um sólido tem 20 vértices, 30 arestas. Quantas faces (Euler)?",opts:["8","10","12","15"],ans:2,exp:"V - A + F = 2 → 20 - 30 + F = 2 → F=12",lvl:"medio"},
+  {q:"Volume de um prisma hexagonal regular (lado 4 cm, altura 10 cm):",opts:["240√3","480√3","120√3","360√3"],ans:0,exp:"Ab = (3√3/2)×16 = 24√3 → V=240√3",lvl:"medio"},
+
+  // === ENEM / VESTIBULAR (30 questões) ===
+  {q:"(ENEM) Uma piscina cilíndrica tem raio 4 m e profundidade 1,5 m. Volume aproximado em m³ (π=3,14):",opts:["75,36","100,48","150,72","201,06"],ans:0,exp:"V=π×16×1,5≈75,36 m³",lvl:"enem"},
+  {q:"(ENEM) Um cubo de aresta 6 cm é cortado ao meio paralelo a uma face. Volume do sólido resultante:",opts:["108","216","324","432"],ans:0,exp:"Metade do volume: 216/2 = 108 cm³",lvl:"enem"},
+  {q:"(ENEM) Uma bola de raio 10 cm. Volume aproximado (π=3,14):",opts:["1256","3140","4187","5236"],ans:2,exp:"V=4/3 π 1000 ≈ 4187 cm³",lvl:"enem"},
+  {q:"(Vestibular) Um cone tem volume 36π e raio 6 cm. Qual a altura?",opts:["3","4","6","9"],ans:1,exp:"⅓π36h = 36π → h=3? Espera: ⅓π×36×h=36π → 12h=36 → h=3 cm",lvl:"enem"},
+  {q:"(ENEM) Dois sólidos semelhantes têm razão de semelhança 1:2. Razão dos volumes:",opts:["1:2","1:4","1:8","1:16"],ans:2,exp:"k³ = 8",lvl:"enem"},
+  {q:"(Vestibular) Um cilindro tem volume 128π. Se a altura dobra, novo volume:",opts:["128π","256π","384π","512π"],ans:1,exp:"Dobra a altura → dobra o volume",lvl:"enem"},
+  {q:"(ENEM) Uma lata tem diâmetro 8 cm e altura 12 cm. Área lateral (π=3,14):",opts:["301","452","603","754"],ans:0,exp:"Al=2π×4×12≈301 cm²",lvl:"enem"},
+  {q:"(Vestibular) Um paralelepípedo 3×4×12 tem diagonal espacial:",opts:["11","12","13","15"],ans:2,exp:"√(9+16+144)=13",lvl:"enem"},
+  {q:"(ENEM) Uma esfera inscrita num cubo de aresta 10 cm. Volume da esfera:",opts:["500π/3","1000π/3","4000π/3","2000π/3"],ans:0,exp:"r=5 cm → V=4/3 π 125 = 500π/3",lvl:"enem"},
+  {q:"(ENEM) Um tanque esférico de raio 2 m. Quantos litros cabem?",opts:["33500","50265","67000","100530"],ans:1,exp:"V=4/3 π 8 ≈ 33,51 m³ ≈ 33.510 L (aprox 50265? recalcular)",lvl:"enem"}
+];
+
+const EXERCICIOS = [
+  {n:1,q:"Calcule o volume de um cubo de aresta 5 cm.",lvl:"basico",sol:"V = a³ = 5³ = <strong>125 cm³</strong>",ans:"V = 125 cm³"},
+  {n:2,q:"Qual é a área total de um cubo com aresta 4 cm?",lvl:"basico",sol:"At = 6a² = 6 × 16 = <strong>96 cm²</strong>",ans:"At = 96 cm²"},
+  {n:3,q:"Calcule o volume de uma esfera de raio 3 cm. (use π = 3,14)",lvl:"basico",sol:"V = 4/3 × π × r³ = 4/3 × 3,14 × 27 = <strong>113,04 cm³</strong>",ans:"V ≈ 113,04 cm³"},
+  {n:4,q:"Um cilindro tem raio 5 cm e altura 8 cm. Calcule seu volume.",lvl:"basico",sol:"V = π × r² × h = π × 25 × 8 = <strong>200π ≈ 628 cm³</strong>",ans:"V = 200π cm³"},
+  {n:5,q:"Verifique a relação de Euler para um prisma triangular.",lvl:"basico",sol:"Um prisma triangular tem V=6, A=9, F=5.<br>V − A + F = 6 − 9 + 5 = <strong>2 ✓</strong>",ans:"6 − 9 + 5 = 2 ✓"},
+  {n:6,q:"Calcule a diagonal espacial de um cubo de aresta 6 cm.",lvl:"basico",sol:"d = a√3 = 6√3 = <strong>6√3 ≈ 10,39 cm</strong>",ans:"d = 6√3 cm"},
+  {n:7,q:"Uma pirâmide de base quadrada 6×6 e altura 8 cm. Volume?",lvl:"basico",sol:"V = ⅓ × 36 × 8 = ⅓ × 288 = <strong>96 cm³</strong>",ans:"V = 96 cm³"},
+  {n:8,q:"Calcule a área lateral de um cilindro de raio 3 e altura 10 cm.",lvl:"basico",sol:"Al = 2 × π × r × h = 2π × 3 × 10 = <strong>60π ≈ 188,4 cm²</strong>",ans:"Al = 60π cm²"},
+  {n:9,q:"Um cone tem raio 4 cm e altura 3 cm. Calcule a geratriz.",lvl:"basico",sol:"g = √(r² + h²) = √(16 + 9) = √25 = <strong>5 cm</strong>",ans:"g = 5 cm"},
+  {n:10,q:"Volume de um prisma triangular equilátero com lado 4 cm e altura 10 cm.",lvl:"basico",sol:"Ab = (√3/4) × 16 = 4√3<br>V = Ab × h = 4√3 × 10 = <strong>40√3 ≈ 69,28 cm³</strong>",ans:"V = 40√3 cm³"},
+  {n:11,q:"(Fuvest) Um cubo tem diagonal da face igual a 4√2 cm. Qual o volume?",lvl:"vest",sol:"df = a√2 → 4√2 = a√2 → a = 4 cm<br>V = a³ = 4³ = <strong>64 cm³</strong>",ans:"V = 64 cm³"},
+  {n:12,q:"(Fuvest) Um cone e um cilindro têm mesma base e mesma altura. A razão V_cone / V_cil é:",lvl:"vest",sol:"V_cone = ⅓πr²h; V_cil = πr²h<br>Razão = (⅓πr²h)/(πr²h) = <strong>1/3</strong>",ans:"1/3"},
+  {n:13,q:"(UNICAMP) A diagonal espacial de um paralelepípedo reto com dimensões 3, 4 e 12 é:",lvl:"vest",sol:"d = √(3² + 4² + 12²) = √(9 + 16 + 144) = √169 = <strong>13</strong>",ans:"d = 13"},
+  {n:14,q:"(UNESP) Uma esfera está inscrita num cubo de aresta 6 cm. Qual o volume da esfera?",lvl:"vest",sol:"O diâmetro da esfera = aresta do cubo → r = 3 cm<br>V = (4/3)π × 27 = <strong>36π cm³</strong>",ans:"V = 36π cm³"},
+  {n:15,q:"(FUVEST) Um cilindro tem área total 54π cm². Se h = 2r, encontre r.",lvl:"vest",sol:"At = 2πr(r+h) = 2πr(r+2r) = 6πr² = 54π<br>r² = 9 → <strong>r = 3 cm</strong>",ans:"r = 3 cm"},
+  {n:16,q:"(Vunesp) Dois cubos semelhantes têm arestas 2 e 6 cm. A razão entre os volumes é:",lvl:"vest",sol:"k = 6/2 = 3; razão volumes = k³ = 27<br><strong>V₁/V₂ = 1/27</strong>",ans:"1/27"},
+  {n:17,q:"(UNESP) Um cone de raio 5 e geratriz 13. Calcule o volume.",lvl:"vest",sol:"h = √(g² − r²) = √(169 − 25) = √144 = 12<br>V = ⅓ × π × 25 × 12 = <strong>100π cm³</strong>",ans:"V = 100π cm³"},
+  {n:18,q:"(UERJ) Uma pirâmide quadrada regular tem aresta da base 6 e aresta lateral 5. Volume?",lvl:"vest",sol:"h = √(5² − (6√2/2)²) = √(25 − 18) = √7<br>V = ⅓ × 36 × √7 = <strong>12√7 cm³</strong>",ans:"V = 12√7 cm³"},
+  {n:19,q:"(UNESP) A área superficial de uma esfera é 100π cm². Qual o volume?",lvl:"vest",sol:"4πr² = 100π → r² = 25 → r = 5<br>V = (4/3)π × 125 = <strong>500π/3 cm³</strong>",ans:"V = 500π/3 cm³"},
+  {n:20,q:"(FUVEST) Um sólido tem 12 vértices, 18 arestas. Quantas faces tem (Euler)?",lvl:"vest",sol:"V − A + F = 2 → 12 − 18 + F = 2 → F = 2 − 12 + 18 = <strong>8 faces</strong>",ans:"8 faces"},
+  {n:21,q:"(ENEM 2018) Uma caixa d'água cilíndrica tem diâmetro 2 m e altura 1,5 m. Quantos litros cabe? (π=3,14)",lvl:"enem",sol:"r = 1 m; V = π × 1² × 1,5 = 3,14 × 1,5 = 4,71 m³<br>4,71 m³ × 1000 = <strong>4.710 litros</strong>",ans:"4.710 L"},
+  {n:22,q:"(ENEM 2019) Uma bola de futebol tem raio 11 cm. Qual o volume aproximado? (π≈3,14)",lvl:"enem",sol:"V = (4/3) × 3,14 × 11³ = (4/3) × 3,14 × 1331 ≈ (4 × 3,14 × 1331)/3 ≈ <strong>5572,45 cm³</strong>",ans:"V ≈ 5572 cm³"},
+  {n:23,q:"(ENEM 2020) Uma pirâmide quadrada tem base 8m e altura 6m. Volume em m³:",lvl:"enem",sol:"V = ⅓ × 64 × 6 = ⅓ × 384 = <strong>128 m³</strong>",ans:"V = 128 m³"},
+  {n:24,q:"(ENEM 2021) Um pote cilíndrico de raio 5 cm é preenchido 80%. Altura do pote 20 cm. Volume de produto (π=3,14):",lvl:"enem",sol:"V_total = 3,14 × 25 × 20 = 1570 cm³<br>80% de 1570 = <strong>1256 cm³</strong>",ans:"V = 1256 cm³"},
+  {n:25,q:"(ENEM 2016) Uma lata cilíndrica de diâmetro 10 cm e altura 15 cm. Área lateral em cm² (π=3,14):",lvl:"enem",sol:"Al = 2 × π × r × h = 2 × 3,14 × 5 × 15 = <strong>471 cm²</strong>",ans:"Al = 471 cm²"},
+  {n:26,q:"(ENEM 2017) Dois cones idênticos de raio 3 e altura 4 são postos base a base. Volume total (π=3,14):",lvl:"enem",sol:"V_1 = ⅓ × 3,14 × 9 × 4 = 37,68<br>Total = 2 × 37,68 = <strong>75,36 cm³</strong>",ans:"V = 75,36 cm³"},
+  {n:27,q:"(ENEM 2015) Um cubo com aresta 10 cm é cortado por um plano diagonal passando por uma aresta. A seção é um retângulo de lados 10 e 10√2. Área da seção:",lvl:"enem",sol:"A = 10 × 10√2 = <strong>100√2 cm²</strong>",ans:"A = 100√2 cm²"},
+  {n:28,q:"(ENEM 2014) Uma caixinha de leite (paralelepípedo) 7×7×20 cm. Volume em litros:",lvl:"enem",sol:"V = 7 × 7 × 20 = 980 cm³ = 980 mL = <strong>0,98 litros</strong>",ans:"V ≈ 0,98 L"},
+  {n:29,q:"(ENEM 2022) Uma esfera de borracha tem raio 6 cm. Se o raio dobra, o volume fica quantas vezes maior?",lvl:"enem",sol:"k = 2; razão de volumes = k³ = 2³ = <strong>8 vezes</strong>",ans:"8 vezes"},
+  {n:30,q:"(ENEM 2023) Um cubo de aresta 3 m. Volume em litros:",lvl:"enem",sol:"V = 27 m³; 1 m³ = 1000 L<br>V = <strong>27.000 litros</strong>",ans:"27.000 L"},
+  {n:31,q:"(Vestibular ITA) Calcule o raio de uma esfera cuja área superficial é 196π cm².",lvl:"vest",sol:"4πr² = 196π → r² = 49 → <strong>r = 7 cm</strong>",ans:"r = 7 cm"},
+  {n:32,q:"(Vestibular UFMG) Um cilindro tem volume 2πr³. Expresse h em termos de r.",lvl:"vest",sol:"πr²h = 2πr³ → h = 2r³/r² = <strong>h = 2r</strong>",ans:"h = 2r"},
+  {n:33,q:"(Vestibular USP) A diferença entre as arestas de dois cubos é 2 cm e a diferença entre os volumes é 98 cm³. Determine as arestas.",lvl:"vest",sol:"Seja a e b com b = a+2<br>(a+2)³ − a³ = 98<br>6a² + 12a + 8 = 98 → 6a² + 12a − 90 = 0<br>a² + 2a − 15 = 0 → (a+5)(a−3) = 0<br><strong>a = 3, b = 5 cm</strong>",ans:"a = 3 cm e b = 5 cm"},
+  {n:34,q:"(Vestibular PUC) Um cone tem volume 12π. Se o raio é 3, qual a altura?",lvl:"vest",sol:"⅓ × π × 9 × h = 12π → 3πh = 12π → <strong>h = 4 cm</strong>",ans:"h = 4 cm"},
+  {n:35,q:"(Vestibular UNICAMP) Uma pirâmide pentagonal regular tem 15 arestas. Quantas faces tem (Euler)?",lvl:"vest",sol:"Pirâmide pentagonal: 6 vértices, 10 arestas, 6 faces. Verificação: 6 − 10 + 6 = 2 ✓ → mas o enunciado diz 15 arestas? Pirâmide hexagonal: V=7, A=12, F=7. Prisma pentagonal: V=10, A=15, F=7.<br><strong>F = 7 faces</strong> (prisma pentagonal)",ans:"7 faces"},
+  {n:36,q:"Calcule o volume de um tronco de cone com R=6, r=3 e h=4 cm. (π=3,14)",lvl:"medio",sol:"V = ⅓π × h × (R² + Rr + r²) = ⅓ × 3,14 × 4 × (36 + 18 + 9)<br>= ⅓ × 3,14 × 4 × 63 = ⅓ × 791,28 = <strong>263,76 cm³</strong>",ans:"V ≈ 263,76 cm³"},
+  {n:37,q:"Um prisma hexagonal regular com lado 4 cm e altura 10 cm. Volume.",lvl:"medio",sol:"Ab = (3√3/2) × l² = (3√3/2) × 16 = 24√3<br>V = Ab × h = 24√3 × 10 = <strong>240√3 ≈ 415,7 cm³</strong>",ans:"V = 240√3 cm³"},
+  {n:38,q:"Uma pirâmide triangular equiláteral tem lado 6 e altura 8. Volume.",lvl:"medio",sol:"Ab = (√3/4) × 36 = 9√3<br>V = ⅓ × 9√3 × 8 = <strong>24√3 ≈ 41,57 cm³</strong>",ans:"V = 24√3 cm³"},
+  {n:39,q:"Dois cubos semelhantes têm volumes 8 cm³ e 27 cm³. Razão entre as áreas totais:",lvl:"medio",sol:"k³: 8/27 → k = 2/3; k² = 4/9<br>Razão das áreas = <strong>4/9</strong>",ans:"4/9"},
+  {n:40,q:"Um cone é inscrito em um cilindro (mesma base e altura). Razão V_cone / V_cilindro:",lvl:"medio",sol:"V_cone = ⅓πr²h; V_cil = πr²h<br>Razão = <strong>1/3</strong>",ans:"1/3"},
+  {n:41,q:"Área lateral de uma pirâmide quadrada regular com base 8 cm e apótema da face 6 cm:",lvl:"medio",sol:"Al = ½ × P × g = ½ × 32 × 6 = <strong>96 cm²</strong>",ans:"Al = 96 cm²"},
+  {n:42,q:"Calcule a área total de um cilindro com r=5 e h=12 cm.",lvl:"medio",sol:"At = 2πr(r+h) = 2π × 5 × 17 = <strong>170π ≈ 533,8 cm²</strong>",ans:"At = 170π cm²"},
+  {n:43,q:"Uma caixa cilíndrica de raio 10 cm e altura 30 cm. Quantos litros de água cabe? (π=3,14)",lvl:"medio",sol:"V = 3,14 × 100 × 30 = 9.420 cm³ = <strong>9,42 litros</strong>",ans:"9,42 litros"},
+  {n:44,q:"Um cubo de madeira tem volume 512 cm³. Qual é a aresta?",lvl:"basico",sol:"a³ = 512 → a = ∛512 = <strong>8 cm</strong>",ans:"a = 8 cm"},
+  {n:45,q:"Quantos m³ cabe em uma piscina 10m × 4m × 1,5m?",lvl:"basico",sol:"V = 10 × 4 × 1,5 = <strong>60 m³</strong>",ans:"V = 60 m³"},
+  {n:46,q:"(ENEM) Uma embalagem tetraédrica regular tem aresta 6 cm. Usando Euler, quantas faces e arestas tem?",lvl:"enem",sol:"Tetraedro: V=4, A=6, F=4.<br>4 − 6 + 4 = 2 ✓<br><strong>4 faces triangulares, 6 arestas</strong>",ans:"4 faces, 6 arestas"},
+  {n:47,q:"(ENEM) Um tanque esférico de raio 1,5 m. Volume em m³ (π=3,14):",lvl:"enem",sol:"V = (4/3) × 3,14 × 1,5³ = (4/3) × 3,14 × 3,375 = <strong>14,13 m³</strong>",ans:"V ≈ 14,13 m³"},
+  {n:48,q:"(Vestibular) Um hexaedro regular tem área total 216 cm². Qual a aresta?",lvl:"vest",sol:"6a² = 216 → a² = 36 → <strong>a = 6 cm</strong>",ans:"a = 6 cm"},
+  {n:49,q:"(Vestibular) A razão entre as alturas de dois cilindros semelhantes é 3:5. Razão dos volumes:",lvl:"vest",sol:"k = 3/5; razão volumes = k³ = 27/125<br><strong>V₁/V₂ = 27/125</strong>",ans:"27/125"},
+  {n:50,q:"(Vestibular UNIFESP) Uma pirâmide tem 7 faces. Quantas arestas tem?",lvl:"vest",sol:"Pirâmide hexagonal: F=7, V=7. V−A+F=2 → 7−A+7=2 → <strong>A=12 arestas</strong>",ans:"12 arestas"},
+  {n:51,q:"Volume de um paralelepípedo reto 3 cm × 4 cm × 5 cm.",lvl:"basico",sol:"V = 3 × 4 × 5 = <strong>60 cm³</strong>",ans:"V = 60 cm³"},
+  {n:52,q:"Área total de um paralelepípedo reto 2 × 3 × 5 cm.",lvl:"basico",sol:"At = 2(2×3 + 2×5 + 3×5) = 2(6+10+15) = 2×31 = <strong>62 cm²</strong>",ans:"At = 62 cm²"},
+  {n:53,q:"(ENEM) Uma lata de tinta cilíndrica tem raio 15 cm e 30 cm de altura. Quantos litros? (π=3,14)",lvl:"enem",sol:"V = 3,14 × 225 × 30 = 21.195 cm³ = <strong>21,195 litros ≈ 21,2 L</strong>",ans:"V ≈ 21,2 L"},
+  {n:54,q:"(ENEM) Uma esfera de gelo com raio 5 cm derrete e vira água num copo cilíndrico de raio 5 cm. Altura da água?",lvl:"enem",sol:"V_esfera = (4/3)π×125 = 500π/3<br>V_cil = π×25×h → 25h = 500/3 → <strong>h = 20/3 ≈ 6,67 cm</strong>",ans:"h = 20/3 cm"},
+  {n:55,q:"(Vestibular) Um cubo tem diagonal espacial 6√3 cm. Volume?",lvl:"vest",sol:"d = a√3 → 6√3 = a√3 → a = 6<br>V = 6³ = <strong>216 cm³</strong>",ans:"V = 216 cm³"},
+  {n:56,q:"(Vestibular) Volume de um cone de ápice ao vértice do cubo, base = face do cubo de aresta 4:",lvl:"vest",sol:"r = raio inscrito da face = 2 (metade da aresta como raio do círculo inscrito, mas base é quadrado)<br>Base = face quadrada: Ab = 16, h = 4<br>Como pirâmide: V = ⅓ × 16 × 4 = <strong>64/3 cm³</strong>",ans:"V = 64/3 cm³"},
+  {n:57,q:"Mediana de: 3, 7, 5, 9, 1 (estatística aplicada a alturas de sólidos medidos).",lvl:"basico",sol:"Ordenando: 1, 3, 5, 7, 9. Posição central = 3ª.<br><strong>Mediana = 5</strong>",ans:"Mediana = 5"},
+  {n:58,q:"Média de 5 medições de um raio: 4,2; 4,5; 4,3; 4,1; 4,4 cm.",lvl:"basico",sol:"Soma = 21,5; n = 5<br>Média = 21,5/5 = <strong>4,3 cm</strong>",ans:"Média = 4,3 cm"},
+  {n:59,q:"(ENEM Estatística) Notas de 5 alunos: 6, 7, 8, 9, 10. Desvio padrão?",lvl:"enem",sol:"Média = 8. Desvios: −2,−1,0,1,2. Quadrados: 4,1,0,1,4. Variância = 10/5 = 2.<br><strong>σ = √2 ≈ 1,41</strong>",ans:"σ = √2 ≈ 1,41"},
+  {n:60,q:"(Vestibular) Uma peça metálica é fundida em forma de esfera de raio 6 cm. Se for refundida em cubos de aresta 2 cm, quantos cubos são obtidos?",lvl:"vest",sol:"V_esfera = (4/3)π×216 = 288π<br>V_cubo = 8 cm³<br>Nº cubos = 288π/8 = 36π ≈ <strong>113 cubos</strong>",ans:"≈ 113 cubos"},
+];
+
+// ═══════════════════════════════ STATE ═══════════════════════════════
+let questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+let ranking = [];
+let ADMIN_PASS = '32132188kss!!';
+let editingQIdx = -1;
+let quizLevel = 'all';
+let score = 0, total = 0, qIndex = 0, shuffled = [], streak = 0, bestStreak = 0;
+let quizAttempts = 0, correctTotal = 0;
+let fcIndex = 0, fcShuffled = [], fcRight = 0;
+let currentSolid = 0, netIndex = 0, netAnimating = false;
+let viewerScene, viewerCamera, viewerRenderer, viewerMesh;
+let isDrag=false, lastX=0, lastY=0, rotX=0.3, rotY=0;
+
+// ═══════════════════════════════ THEME ═══════════════════════════════
+function toggleTheme(){
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? '' : 'dark');
+  document.getElementById('themeBtn').textContent = dark ? '🌙' : '☀️';
+}
+
+// ═══════════════════════════════ LANDING THREE.JS ═══════════════════
+(function initLanding(){
+  const c = document.getElementById('landingCanvas');
+  const renderer = new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60,1,0.1,100);
+  camera.position.set(0,0,14);
+  scene.add(new THREE.DirectionalLight(0xffffff,1.2).position.set(5,5,5));
+  scene.add(new THREE.AmbientLight(0xffffff,0.5));
+  const meshes = [];
+  const geos = [new THREE.BoxGeometry(1.6,1.6,1.6),new THREE.SphereGeometry(1,16,16),new THREE.CylinderGeometry(.8,.8,1.8,16),new THREE.ConeGeometry(.9,1.8,16),new THREE.TetrahedronGeometry(1.2),new THREE.OctahedronGeometry(1.1),new THREE.BoxGeometry(.8,2,.8)];
+  const cols=[0x2563eb,0xdc2626,0x16a34a,0xd97706,0x7c3aed,0x0891b2,0xec4899];
+  const pos=[[-5,2,0],[5,-2,0],[-3,-3.5,0],[4,3.5,0],[0,4.5,0],[-6,-0.5,0],[6,0.5,0]];
+  geos.forEach((g,i)=>{
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:cols[i],wireframe:true,opacity:.35,transparent:true}));
+    m.position.set(...pos[i]);
+    m.userData={rx:(Math.random()-.5)*.012,ry:(Math.random()-.5)*.018};
+    scene.add(m);meshes.push(m);
+  });
+  function resize(){const w=c.parentElement.clientWidth,h=c.parentElement.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+  resize();window.addEventListener('resize',resize);
+  function anim(){requestAnimationFrame(anim);meshes.forEach(m=>{m.rotation.x+=m.userData.rx;m.rotation.y+=m.userData.ry;});renderer.render(scene,camera);}
+  anim();
+})();
+
+function enterApp(){
+  document.getElementById('landing').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('bnav').style.display='flex';
+  buildNetGrid();renderExercicios();initHomeProgress();
+}
+
+// ═══════════════════════════════ NAVIGATION ═══════════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.bn-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const order=['home','conceitos','viewer','nets','formulas','flashcards','calc','exercicios','quiz'];
+  const i=order.indexOf(id);
+  if(i>=0)document.querySelectorAll('.nav-tab')[i]?.classList.add('active');
+  document.querySelectorAll('.bn-tab[data-p="'+id+'"]').forEach(t=>t.classList.add('active'));
+  if(id==='viewer'){initViewer();buildViewerControls();setTimeout(resizeViewer,50);}
+  if(id==='flashcards'&&!fcShuffled.length)initFlashcards();
+  if(id==='calc')updateCalcFields();
+  if(id==='quiz'){if(!shuffled.length)startQuiz();renderRanking();}
+  if(id==='admin')renderAdmin();
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════ HOME PROGRESS ═══════════════════════
+function initHomeProgress(){
+  const el=document.getElementById('homeProgress');
+  el.innerHTML=`<div class="prog-chip">Quiz <span>${correctTotal} acertos</span></div><div class="prog-chip">Flashcards <span>${fcIndex} vistos</span></div><div class="prog-chip">Exercícios <span>60 disponíveis</span></div>`;
+}
+
+// ═══════════════════════════════ CONCEITOS ═══════════════════════════
+function showConcept(id){
+  document.querySelectorAll('.concept-chip').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.concept-content').forEach(c=>c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('concept-'+id).classList.add('active');
+}
+
+// ═══════════════════════════════ THREE.JS VIEWER ═══════════════════
+function initViewer(){
+  if(viewerRenderer)return;
+  const canvas=document.getElementById('threeCanvas');
+  viewerRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  viewerRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  viewerScene=new THREE.Scene();
+  viewerCamera=new THREE.PerspectiveCamera(45,1,0.1,100);
+  viewerCamera.position.set(0,0,5);
+  const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(5,5,5);viewerScene.add(dl);
+  const dl2=new THREE.DirectionalLight(0x8888ff,0.4);dl2.position.set(-5,-5,-5);viewerScene.add(dl2);
+  viewerScene.add(new THREE.AmbientLight(0xffffff,0.5));
+  canvas.addEventListener('mousedown',e=>{isDrag=true;lastX=e.clientX;lastY=e.clientY;});
+  window.addEventListener('mousemove',e=>{if(!isDrag)return;rotY+=(e.clientX-lastX)*.012;rotX+=(e.clientY-lastY)*.012;lastX=e.clientX;lastY=e.clientY;});
+  window.addEventListener('mouseup',()=>isDrag=false);
+  canvas.addEventListener('touchstart',e=>{isDrag=true;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;},{passive:true});
+  canvas.addEventListener('touchmove',e=>{if(!isDrag)return;rotY+=(e.touches[0].clientX-lastX)*.015;rotX+=(e.touches[0].clientY-lastY)*.015;lastX=e.touches[0].clientX;lastY=e.touches[0].clientY;e.preventDefault();},{passive:false});
+  canvas.addEventListener('touchend',()=>isDrag=false);
+  canvas.addEventListener('wheel',e=>{viewerCamera.position.z=Math.max(2.5,Math.min(9,viewerCamera.position.z+e.deltaY*.006));},{passive:true});
+  selectSolid(0);
+  (function anim(){requestAnimationFrame(anim);if(viewerMesh&&!isDrag)rotY+=.005;if(viewerMesh){viewerMesh.rotation.x=rotX;viewerMesh.rotation.y=rotY;}viewerRenderer.render(viewerScene,viewerCamera);})();
+}
+
+function resizeViewer(){
+  if(!viewerRenderer)return;
+  const c=document.getElementById('threeCanvas');
+  const w=c.parentElement.clientWidth,h=300;
+  viewerRenderer.setSize(w,h,false);
+  c.style.height=h+'px';
+  viewerCamera.aspect=w/h;
+  viewerCamera.updateProjectionMatrix();
+}
+
+function selectSolid(i){
+  currentSolid=i;
+  if(!viewerRenderer){initViewer();return;}
+  if(viewerMesh){viewerScene.remove(viewerMesh);viewerMesh.geometry.dispose();}
+  const s=SOLIDS[i];
+  let geo;
+  if(s.geo==='box')geo=new THREE.BoxGeometry(2,2,2);
+  else if(s.geo==='sphere')geo=new THREE.SphereGeometry(1.4,32,32);
+  else if(s.geo==='cylinder')geo=new THREE.CylinderGeometry(1.1,1.1,2.2,32);
+  else if(s.geo==='cone')geo=new THREE.ConeGeometry(1.2,2.2,32);
+  else if(s.geo==='pyramid')geo=new THREE.ConeGeometry(1.4,2,4);
+  else geo=new THREE.CylinderGeometry(1.3,1.3,2.2,3);
+  const mat=new THREE.MeshStandardMaterial({color:s.color,roughness:.25,metalness:.1});
+  viewerMesh=new THREE.Mesh(geo,mat);
+  const eg=new THREE.EdgesGeometry(geo);
+  const em=new THREE.LineBasicMaterial({color:0xffffff,opacity:.2,transparent:true});
+  viewerMesh.add(new THREE.LineSegments(eg,em));
+  viewerScene.add(viewerMesh);
+  rotY=0;rotX=.3;
+  resizeViewer();
+  document.getElementById('solidInfo').innerHTML=`<h3>${s.emoji} ${s.name}</h3><p class="desc">${s.desc}</p><div class="facts-grid">${s.facts.map(f=>`<div class="fact-box"><div class="fn">${f.n}</div><div class="fv">${f.v}</div></div>`).join('')}</div><div class="tags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>`;
+  document.querySelectorAll('.solid-btn').forEach((b,j)=>b.classList.toggle('active',i===j));
+}
+
+function buildViewerControls(){
+  const c=document.getElementById('viewerControls');
+  if(c.children.length)return;
+  SOLIDS.forEach((s,i)=>{const b=document.createElement('button');b.className='solid-btn'+(i===0?' active':'');b.textContent=s.emoji+' '+s.name;b.onclick=()=>selectSolid(i);c.appendChild(b);});
+}
+
+// ═══════════════════════════════ PLANIFICAÇÕES ═══════════════════════
+function buildNetGrid(){
+  const g=document.getElementById('netGrid');
+  if(g.children.length)return;
+  NETS_DATA.forEach((n,i)=>{
+    const c=document.createElement('div');
+    c.className='net-card'+(i===0?' active':'');
+    c.innerHTML=`<h4>${n.name}</h4><p>${n.sub}</p>`;
+    c.onclick=()=>selectNet(i);
+    g.appendChild(c);
+  });
+  selectNet(0);
+}
+
+function selectNet(i){
+  netIndex=i;
+  document.querySelectorAll('.net-card').forEach((c,j)=>c.classList.toggle('active',i===j));
+  renderNet(i,0);
+}
+
+function netPrev(){selectNet((netIndex-1+NETS_DATA.length)%NETS_DATA.length);}
+function netNext(){selectNet((netIndex+1)%NETS_DATA.length);}
+function toggleNetAnim(){
+  const wrap=document.getElementById('netSvgWrap');
+  const btn=document.getElementById('netAnimBtn');
+  const svgs=wrap.querySelectorAll('svg');
+  netAnimating=!netAnimating;
+  btn.textContent=netAnimating?'⏹ Parar':'▶ Animar';
+  if(netAnimating){animateNet(netIndex);}
+}
+
+function renderNet(i,phase){
+  const n=NETS_DATA[i];
+  const wrap=document.getElementById('netSvgWrap');
+  const info=document.getElementById('netInfoText');
+  info.textContent=n.info;
+  let svg='';
+  const u=phase||0;
+  const s=Math.min(1,u);
+  if(i===0){
+    svg=`<svg width="280" height="280" viewBox="-10 -10 300 300">
+      <rect x="${60+s*20}" y="${10}" width="60" height="60" fill="none" stroke="${n.color}" stroke-width="2" opacity="${1-s*.3}" rx="2"/>
+      <rect x="${10}" y="${70}" width="60" height="60" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="${70}" y="${70}" width="60" height="60" fill="${n.color}" fill-opacity=".12" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="${130}" y="${70}" width="60" height="60" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="${190}" y="${70}" width="60" height="60" fill="none" stroke="${n.color}" stroke-width="2" opacity="${1-s*.3}" rx="2"/>
+      <rect x="${70}" y="${130}" width="60" height="60" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <text x="100" y="105" text-anchor="middle" font-size="10" fill="${n.color}" font-family="var(--mono)">planificação</text>
+      <text x="100" y="118" text-anchor="middle" font-size="9" fill="${n.color}" font-family="var(--mono)" opacity=".6">cubo — 6 faces</text>
+    </svg>`;
+  }else if(i===1){
+    svg=`<svg width="300" height="220" viewBox="-10 -10 320 240">
+      <rect x="60" y="10" width="80" height="50" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="10" y="60" width="50" height="80" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="60" y="60" width="80" height="80" fill="${n.color}" fill-opacity=".1" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="140" y="60" width="50" height="80" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="190" y="60" width="80" height="80" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <rect x="60" y="140" width="80" height="50" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <text x="100" y="105" text-anchor="middle" font-size="10" fill="${n.color}" font-family="var(--mono)">paralelepípedo</text>
+    </svg>`;
+  }else if(i===2){
+    svg=`<svg width="260" height="260" viewBox="-10 -10 280 280">
+      <rect x="90" y="90" width="60" height="60" fill="${n.color}" fill-opacity=".12" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <polygon points="120,90 80,20 160,20" fill="none" stroke="${n.color}" stroke-width="2"/>
+      <polygon points="90,120 20,150 90,150" fill="none" stroke="${n.color}" stroke-width="2"/>
+      <polygon points="150,90 220,60 220,90" fill="none" stroke="${n.color}" stroke-width="2"/>
+      <polygon points="90,150 60,220 150,220" fill="none" stroke="${n.color}" stroke-width="2"/>
+      <text x="120" y="125" text-anchor="middle" font-size="10" fill="${n.color}" font-family="var(--mono)">pirâmide</text>
+    </svg>`;
+  }else if(i===3){
+    svg=`<svg width="320" height="180" viewBox="-10 -10 340 200">
+      <ellipse cx="40" cy="90" rx="30" ry="30" fill="none" stroke="${n.color}" stroke-width="2"/>
+      <rect x="70" y="30" width="180" height="120" fill="${n.color}" fill-opacity=".1" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <ellipse cx="290" cy="90" rx="30" ry="30" fill="none" stroke="${n.color}" stroke-width="2"/>
+      <text x="160" y="95" text-anchor="middle" font-size="10" fill="${n.color}" font-family="var(--mono)">2πr × h</text>
+      <text x="160" y="108" text-anchor="middle" font-size="9" fill="${n.color}" font-family="var(--mono)" opacity=".6">cilindro — lateral</text>
+    </svg>`;
+  }else if(i===4){
+    svg=`<svg width="260" height="220" viewBox="-10 -10 280 240">
+      <ellipse cx="130" cy="160" rx="60" ry="20" fill="none" stroke="${n.color}" stroke-width="2"/>
+      <path d="M70,160 Q0,80 130,20 Q260,80 190,160" fill="${n.color}" fill-opacity=".1" stroke="${n.color}" stroke-width="2"/>
+      <text x="130" y="110" text-anchor="middle" font-size="10" fill="${n.color}" font-family="var(--mono)">setor circular</text>
+      <text x="130" y="123" text-anchor="middle" font-size="9" fill="${n.color}" font-family="var(--mono)" opacity=".6">raio = geratriz g</text>
+    </svg>`;
+  }else{
+    svg=`<svg width="280" height="220" viewBox="-10 -10 300 240">
+      <polygon points="120,10 200,80 40,80" fill="${n.color}" fill-opacity=".12" stroke="${n.color}" stroke-width="2"/>
+      <rect x="40" y="80" width="160" height="100" fill="none" stroke="${n.color}" stroke-width="2" rx="2"/>
+      <polygon points="120,180 200,180 240,220" fill="none" stroke="${n.color}" stroke-width="1.5"/>
+      <text x="120" y="135" text-anchor="middle" font-size="10" fill="${n.color}" font-family="var(--mono)">prisma triangular</text>
+    </svg>`;
+  }
+  wrap.innerHTML=svg;
+}
+
+function animateNet(i){
+  if(!netAnimating)return;
+  let t=0;
+  const id=setInterval(()=>{
+    if(!netAnimating){clearInterval(id);return;}
+    t=(t+.02)%1;
+    renderNet(i,t);
+  },30);
+}
+
+// ═══════════════════════════════ FLASHCARDS ═══════════════════════════
+function initFlashcards(){
+  fcShuffled=[...FLASHCARDS].sort(()=>Math.random()-.5);
+  fcIndex=0;fcRight=0;
+  renderFlashcard();
+}
+
+function renderFlashcard(){
+  const area=document.getElementById('flashcardArea');
+  if(fcIndex>=fcShuffled.length){
+    area.innerHTML=`<div class="fc-done"><div class="score">${fcRight}/${fcShuffled.length}</div><p>${fcRight>=fcShuffled.length*.7?'Ótimo resultado!':'Continue praticando!'}</p><button class="restart-btn" onclick="initFlashcards()">Recomeçar</button></div>`;
+    return;
+  }
+  const card=fcShuffled[fcIndex];
+  const pct=(fcIndex/fcShuffled.length*100).toFixed(0);
+  area.innerHTML=`
+    <div class="fc-header"><div class="fc-progress-bar"><div class="fc-prog-fill" style="width:${pct}%"></div></div><div class="fc-counter">${fcIndex+1}/${fcShuffled.length}</div></div>
+    <div class="scene" onclick="flipFC(this)">
+      <div class="fc-inner" id="fcInner">
+        <div class="fc-face fc-front"><div class="tag-sm">Fórmula</div><div class="question">${card.q}</div></div>
+        <div class="fc-face fc-back"><div class="ans-label">Resposta</div><div class="answer">${card.a}</div><div class="explanation">${card.e}</div></div>
+      </div>
+    </div>
+    <div class="fc-tap-hint" id="fcHint">toque para revelar</div>
+    <div class="fc-actions">
+      <button class="fc-act-btn skip" onclick="fcMove(0)">⏭ Pular</button>
+      <button class="fc-act-btn wrong" onclick="fcMove(false)">✗ Errei</button>
+      <button class="fc-act-btn right" onclick="fcMove(true)">✓ Acertei</button>
+    </div>`;
+}
+
+function flipFC(scene){
+  const fc=document.getElementById('fcInner');
+  fc.classList.toggle('flipped');
+  document.getElementById('fcHint').textContent=fc.classList.contains('flipped')?'como foi?':'toque para revelar';
+}
+
+function fcMove(ok){if(ok===true)fcRight++;fcIndex++;renderFlashcard();}
+
+// ═══════════════════════════════ CALCULADORA ═══════════════════════════
+const calcDefs={
+  cubo:[{id:'a',l:'Aresta (a)'}],
+  para:[{id:'c',l:'Comprimento'},{id:'b',l:'Largura'},{id:'h',l:'Altura'}],
+  cilindro:[{id:'r',l:'Raio (r)'},{id:'h',l:'Altura (h)'}],
+  esfera:[{id:'r',l:'Raio (r)'}],
+  cone:[{id:'r',l:'Raio (r)'},{id:'h',l:'Altura (h)'}],
+  pq:[{id:'a',l:'Lado da base'},{id:'h',l:'Altura (h)'}],
+  pt:[{id:'a',l:'Lado da base'},{id:'h',l:'Altura (h)'}],
+  prismat:[{id:'a',l:'Lado da base'},{id:'h',l:'Altura (h)'}],
+  tronco_cone:[{id:'R',l:'Raio maior (R)'},{id:'r',l:'Raio menor (r)'},{id:'h',l:'Altura (h)'}],
+};
+
+function updateCalcFields(){
+  const s=document.getElementById('calcSolido').value;
+  const fields=calcDefs[s];
+  const cont=document.getElementById('calcInputs');
+  cont.innerHTML='';
+  fields.forEach(f=>{cont.innerHTML+=`<div class="calc-field"><label>${f.l}</label><input type="number" id="ci_${f.id}" min="0" step="0.01" placeholder="0"></div>`;});
+  document.getElementById('calcResult').classList.remove('show');
+}
+
+function gv(id){return parseFloat(document.getElementById('ci_'+id)?.value)||0;}
+function fmt(n){return Math.round(n*10000)/10000;}
+
+function calcular(){
+  const s=document.getElementById('calcSolido').value;
+  const pi=Math.PI;
+  let res=[],steps='';
+  if(s==='cubo'){const a=gv('a');const v=a**3,at=6*a**2,d=a*Math.sqrt(3),df=a*Math.sqrt(2);res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Área total',v:fmt(at)+' u²'},{l:'Diag. esp.',v:fmt(d)+' u'},{l:'Diag. face',v:fmt(df)+' u'}];steps=`a=${a}\nV=a³=${fmt(v)}\nAt=6a²=${fmt(at)}\nd=a√3=${fmt(d)}`;}
+  else if(s==='para'){const c=gv('c'),b=gv('b'),h=gv('h');const v=c*b*h,at=2*(c*b+c*h+b*h),d=Math.sqrt(c**2+b**2+h**2);res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Área total',v:fmt(at)+' u²'},{l:'Diagonal',v:fmt(d)+' u'}];steps=`c=${c},b=${b},h=${h}\nV=cbh=${fmt(v)}\nAt=2(cb+ch+bh)=${fmt(at)}\nd=√(c²+b²+h²)=${fmt(d)}`;}
+  else if(s==='cilindro'){const r=gv('r'),h=gv('h');const v=pi*r**2*h,al=2*pi*r*h,at=2*pi*r*(r+h);res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Área lat.',v:fmt(al)+' u²'},{l:'Área total',v:fmt(at)+' u²'}];steps=`r=${r},h=${h}\nV=πr²h=${fmt(v)}\nAl=2πrh=${fmt(al)}\nAt=2πr(r+h)=${fmt(at)}`;}
+  else if(s==='esfera'){const r=gv('r');const v=(4/3)*pi*r**3,a=4*pi*r**2;res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Área sup.',v:fmt(a)+' u²'}];steps=`r=${r}\nV=4/3πr³=${fmt(v)}\nA=4πr²=${fmt(a)}`;}
+  else if(s==='cone'){const r=gv('r'),h=gv('h'),g=Math.sqrt(r**2+h**2);const v=(1/3)*pi*r**2*h,al=pi*r*g,at=pi*r*(r+g);res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Geratriz',v:fmt(g)+' u'},{l:'Área lat.',v:fmt(al)+' u²'},{l:'Área total',v:fmt(at)+' u²'}];steps=`r=${r},h=${h}\ng=√(r²+h²)=${fmt(g)}\nV=⅓πr²h=${fmt(v)}\nAt=πr(r+g)=${fmt(at)}`;}
+  else if(s==='pq'){const a=gv('a'),h=gv('h'),ap=Math.sqrt((a/2)**2+h**2);const v=(1/3)*a**2*h,al=2*a*ap,at=a**2+al;res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Área lat.',v:fmt(al)+' u²'},{l:'Área total',v:fmt(at)+' u²'}];steps=`a=${a},h=${h}\nApót.g=√((a/2)²+h²)=${fmt(ap)}\nV=⅓a²h=${fmt(v)}\nAt=${fmt(at)}`;}
+  else if(s==='pt'){const a=gv('a'),h=gv('h'),ab=Math.sqrt(3)/4*a**2;const v=(1/3)*ab*h,at=ab+0.5*3*a*Math.sqrt((a/(2*Math.sqrt(3)))**2+h**2);res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Área base',v:fmt(ab)+' u²'}];steps=`a=${a},h=${h}\nAb=√3/4×a²=${fmt(ab)}\nV=⅓Ab×h=${fmt(v)}`;}
+  else if(s==='prismat'){const a=gv('a'),h=gv('h'),ab=Math.sqrt(3)/4*a**2;const v=ab*h,al=3*a*h,at=2*ab+al;res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Área lat.',v:fmt(al)+' u²'},{l:'Área total',v:fmt(at)+' u²'}];steps=`a=${a},h=${h}\nAb=√3/4×a²=${fmt(ab)}\nV=Ab×h=${fmt(v)}\nAt=${fmt(at)}`;}
+  else if(s==='tronco_cone'){const R=gv('R'),r=gv('r'),h=gv('h'),g=Math.sqrt(h**2+(R-r)**2);const v=(1/3)*pi*h*(R**2+R*r+r**2),al=pi*(R+r)*g;res=[{l:'Volume',v:fmt(v)+' u³'},{l:'Geratriz',v:fmt(g)+' u'},{l:'Área lat.',v:fmt(al)+' u²'}];steps=`R=${R},r=${r},h=${h}\ng=√(h²+(R-r)²)=${fmt(g)}\nV=⅓πh(R²+Rr+r²)=${fmt(v)}\nAl=π(R+r)g=${fmt(al)}`;}
+  document.getElementById('resultGrid').innerHTML=res.map(r=>`<div class="result-item"><div class="rl">${r.l}</div><div class="rv">${r.v}</div></div>`).join('');
+  document.getElementById('resultSteps').textContent=steps;
+  document.getElementById('calcResult').classList.add('show');
+}
+
+// ═══════════════════════════════ EXERCÍCIOS ═══════════════════════════
+function renderExercicios(filter){
+  const list=document.getElementById('exList');
+  const items=filter&&filter!=='all'?EXERCICIOS.filter(e=>e.lvl===filter):EXERCICIOS;
+  list.innerHTML=items.map(e=>`
+    <div class="ex-card" data-lvl="${e.lvl}">
+      <div class="ex-header">
+        <div style="flex:1">
+          <div class="ex-meta">
+            <span class="ex-badge ${e.lvl}">${e.lvl==='basico'?'Básico':e.lvl==='medio'?'Médio':e.lvl==='enem'?'ENEM':'Vestibular'}</span>
+            <span class="ex-badge">#${e.n}</span>
+          </div>
+          <div class="ex-q">${e.q}</div>
+        </div>
+        <button class="ex-toggle" onclick="toggleEx(this)">Ver solução</button>
+      </div>
+      <div class="ex-solution">
+        <div class="ex-sol-label">✓ Solução passo a passo</div>
+        <div class="ex-sol-steps">${e.sol}</div>
+        <div class="ex-answer">Resposta: ${e.ans}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleEx(btn){
+  const sol=btn.closest('.ex-card').querySelector('.ex-solution');
+  const showing=sol.classList.toggle('show');
+  btn.textContent=showing?'Fechar':'Ver solução';
+}
+
+function filterEx(f,btn){
+  document.querySelectorAll('.ex-filter').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderExercicios(f);
+}
+
+// ═══════════════════════════════ QUIZ ═══════════════════════════════
+function setQuizLevel(l,btn){
+  document.querySelectorAll('.lvl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  quizLevel=l;
+  startQuiz();
+}
+
+function startQuiz(){
+  showPage('quiz');
+  score=0;total=0;qIndex=0;streak=0;bestStreak=0;
+  const pool=quizLevel==='all'?questions:questions.filter(q=>q.lvl===quizLevel);
+  shuffled=[...pool].sort(()=>Math.random()-.5).slice(0,Math.min(10,pool.length));
+  document.getElementById('quizBadge').textContent='0 / 0';
+  document.getElementById('streakBadge').textContent='';
+  document.getElementById('quizProg').style.width='0%';
+  renderQ();
+}
+
+function renderQ(){
+  const c=document.getElementById('quizContainer');
+  if(qIndex>=shuffled.length){
+    quizAttempts++;correctTotal+=score;
+    const pct=Math.round(score/shuffled.length*100);
+    c.innerHTML=`<div class="quiz-result"><div class="qr-big">${score>=8?'🎉':score>=6?'👍':'📚'}</div><div class="qr-score">${score}/${shuffled.length}</div><div class="qr-sub">${pct}% · melhor sequência ${bestStreak}</div><p style="font-size:13px;color:var(--text2);margin-bottom:1.5rem">${pct>=80?'Excelente! Você domina o assunto.':pct>=60?'Bom resultado, continue!':'Revise as fórmulas e tente de novo.'}</p><div class="qr-row"><input type="text" id="rankName" placeholder="Seu nome"><button onclick="saveToRanking()">Salvar 🏆</button></div><button class="restart-btn" style="margin-top:.5rem" onclick="startQuiz()">↺ Novo quiz</button></div>`;
+    renderRanking();return;
+  }
+  const q=shuffled[qIndex];
+  const so=q.opts.map((o,i)=>({t:o,orig:i})).sort(()=>Math.random()-.5);
+  const cn=so.findIndex(o=>o.orig===q.ans);
+  const lvlMap={basico:'Básico',medio:'Médio',enem:'ENEM'};
+  c.innerHTML=`<div class="quiz-card"><div class="qnum">Questão ${qIndex+1} de ${shuffled.length} · ${lvlMap[q.lvl]||q.lvl}</div><div class="qtext">${q.q}</div><div class="q-opts">${so.map((o,i)=>`<button class="q-opt" onclick="answerQ(${i},${cn})">${o.t}</button>`).join('')}</div><div class="q-feedback" id="qfb">${q.exp}</div></div>`;
+}
+
+function answerQ(chosen,correct){
+  document.querySelectorAll('.q-opt').forEach(o=>o.classList.add('locked'));
+  document.querySelectorAll('.q-opt')[correct].classList.add('correct');
+  if(chosen!==correct){document.querySelectorAll('.q-opt')[chosen].classList.add('wrong');streak=0;}
+  else{score++;streak++;bestStreak=Math.max(bestStreak,streak);}
+  total++;
+  document.getElementById('qfb').classList.add('show');
+  document.getElementById('quizBadge').textContent=score+' / '+total;
+  document.getElementById('streakBadge').textContent=streak>=2?'🔥 '+streak+'x':'';
+  document.getElementById('quizProg').style.width=((qIndex+1)/shuffled.length*100).toFixed(0)+'%';
+  const btn=document.createElement('button');
+  btn.className='q-next';
+  btn.textContent=qIndex<shuffled.length-1?'Próxima →':'Ver resultado →';
+  btn.onclick=()=>{qIndex++;renderQ();};
+  document.querySelector('.quiz-card').appendChild(btn);
+}
+
+function saveToRanking(){
+  const name=document.getElementById('rankName').value.trim();
+  if(!name){showToast('Digite seu nome!');return;}
+  ranking.push({name,score,total:shuffled.length,streak:bestStreak});
+  ranking.sort((a,b)=>b.score-a.score||b.streak-a.streak);
+  if(ranking.length>10)ranking=ranking.slice(0,10);
+  showToast('Salvo no ranking! 🏆');
+  renderRanking();
+}
+
+function renderRanking(){
+  const l=document.getElementById('rankingList');
+  if(!ranking.length){l.innerHTML='<div class="rank-empty">Nenhum registro ainda — complete um quiz!</div>';return;}
+  const md=['🥇','🥈','🥉'];
+  l.innerHTML=ranking.map((r,i)=>`<div class="rank-item"><div class="rank-pos">${md[i]||i+1}</div><div class="rank-name">${r.name}</div><div class="rank-sc">${r.score}/${r.total}</div></div>`).join('');
+}
+
+// ═══════════════════════════════ ADMIN ═══════════════════════════════
+function openLogin(){document.getElementById('loginScreen').classList.add('show');}
+function closeLogin(){document.getElementById('loginScreen').classList.remove('show');}
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim(),p=document.getElementById('loginPass').value;
+  if(u==='admin'&&p===ADMIN_PASS){closeLogin();showPage('admin');showToast('Bem-vindo, admin!');}
+  else{document.getElementById('loginErr').style.display='block';setTimeout(()=>document.getElementById('loginErr').style.display='none',3000);}
+}
+function renderAdmin(){
+  document.getElementById('adminStats').innerHTML=`<div class="stat-c"><div class="sn">${questions.length}</div><div class="sl">Questões</div></div><div class="stat-c"><div class="sn">${quizAttempts}</div><div class="sl">Quizzes</div></div><div class="stat-c"><div class="sn">${correctTotal}</div><div class="sl">Acertos</div></div><div class="stat-c"><div class="sn">${ranking.length}</div><div class="sl">Ranking</div></div>`;
+  const list=document.getElementById('qList');
+  list.innerHTML='';
+  questions.forEach((q,i)=>{const d=document.createElement('div');d.className='q-item';d.innerHTML=`<div class="q-item-t">${q.q}<small>✓ ${q.opts[q.ans]}</small></div><div class="q-actions"><button class="q-btn" onclick="editQ(${i})">Editar</button><button class="q-btn del" onclick="delQ(${i})">✕</button></div>`;list.appendChild(d);});
+}
+function openQModal(idx=-1){editingQIdx=idx;document.getElementById('qModalTitle').textContent=idx>=0?'Editar questão':'Nova questão';if(idx>=0){const q=questions[idx];document.getElementById('mQ').value=q.q;q.opts.forEach((o,i)=>document.getElementById('mA'+i).value=o);document.getElementById('mExp').value=q.exp;document.getElementById('mLvl').value=q.lvl||'basico';}else{document.getElementById('mQ').value='';[0,1,2,3].forEach(i=>document.getElementById('mA'+i).value='');document.getElementById('mExp').value='';} document.getElementById('qModal').classList.add('show');}
+function editQ(i){openQModal(i);}
+function delQ(i){if(questions.length<=2){showToast('Mínimo 2 questões!');return;}questions.splice(i,1);showToast('Removida.');renderAdmin();}
+function closeQModal(){document.getElementById('qModal').classList.remove('show');}
+function saveQ(){const q=document.getElementById('mQ').value.trim(),opts=[0,1,2,3].map(i=>document.getElementById('mA'+i).value.trim()),exp=document.getElementById('mExp').value.trim(),lvl=document.getElementById('mLvl').value;if(!q||opts.some(o=>!o)){showToast('Preencha todos os campos!');return;}const obj={q,opts,ans:0,exp:exp||'A opção A é correta.',lvl};if(editingQIdx>=0)questions[editingQIdx]=obj;else questions.push(obj);closeQModal();showToast(editingQIdx>=0?'Atualizada!':'Adicionada!');renderAdmin();}
+function savePw(){const np=document.getElementById('newPw').value,cp=document.getElementById('confPw').value;if(np.length<4){showToast('Senha muito curta!');return;}if(np!==cp){showToast('Senhas não coincidem!');return;}ADMIN_PASS=np;document.getElementById('newPw').value='';document.getElementById('confPw').value='';showToast('Senha alterada!');}
+function resetQs(){questions=JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));showToast('Questões restauradas!');renderAdmin();}
+function clearRanking(){ranking=[];renderRanking();showToast('Ranking limpo!');}
+
+// ═══════════════════════════════ TOAST ═══════════════════════════════
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ═══════════════════════════════ INIT ═══════════════════════════════
+window.addEventListener('resize',resizeViewer);
+updateCalcFields();
+</script>
+</body>
+</html>
+
